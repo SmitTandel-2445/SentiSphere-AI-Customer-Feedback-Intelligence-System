@@ -7,8 +7,9 @@ import html
 import streamlit as st
 
 from app.backend_service import (
-    get_active_analytics_bundle,
+    get_active_categories_bundle,
     get_active_reviews_df,
+    get_active_sentiment_bundle,
     get_dataset_mode,
     get_evidence_snapshot,
     get_or_generate_ai_insights,
@@ -41,7 +42,8 @@ def render_page() -> None:
     )
 
     active_df = get_active_reviews_df()
-    analytics = get_active_analytics_bundle()
+    analytics = get_active_sentiment_bundle()
+    categories = get_active_categories_bundle() or {}
     evidence = get_evidence_snapshot()
 
     if active_df is None or active_df.empty or analytics is None or not evidence or not evidence.get("has_sufficient_evidence"):
@@ -53,7 +55,7 @@ def render_page() -> None:
         return
 
     summary = analytics["sentiment_summary"]
-    cat_highlights = analytics.get("categories", {}).get("highlights", [])
+    cat_highlights = categories.get("highlights", [])
 
     # 1. Observed Statistical Findings (Always deterministic & exact)
     render_section_header(

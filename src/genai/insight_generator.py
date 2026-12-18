@@ -29,10 +29,12 @@ def _select_representative_samples(
     if df is None or df.empty or "sentiment" not in df.columns:
         return []
     text_col = "review_text" if "review_text" in df.columns else df.columns[0]
-    sub = df[df["sentiment"].astype(str).str.strip().str.lower() == sentiment_label.lower()].copy()
-    if sub.empty:
+    mask = df["sentiment"].astype(str).str.strip().str.lower() == sentiment_label.lower()
+    if not mask.any():
         return []
 
+    # Bound candidate slicing to 400 matching rows first so 168k+ DataFrames aren't copied whole.
+    sub = df.loc[mask].head(400).copy()
     sub["_text"] = sub[text_col].dropna().astype(str).str.strip()
     informative = sub[sub["_text"].str.len().between(25, 160)]
     pool = informative if not informative.empty else sub[sub["_text"] != ""]

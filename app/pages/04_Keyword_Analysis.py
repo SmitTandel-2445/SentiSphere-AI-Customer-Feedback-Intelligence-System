@@ -7,7 +7,7 @@ import html
 import pandas as pd
 import streamlit as st
 
-from app.backend_service import get_active_analytics_bundle, get_active_reviews_df, get_dataset_mode
+from app.backend_service import get_active_keywords_bundle, get_active_reviews_df, get_dataset_mode
 from app.charts import build_keyword_bar_chart
 from app.components import (
     card_container,
@@ -37,7 +37,7 @@ def render_page() -> None:
     )
 
     active_df = get_active_reviews_df()
-    analytics = get_active_analytics_bundle()
+    analytics = get_active_keywords_bundle()
     if active_df is None or active_df.empty or analytics is None:
         render_empty_state(
             "No Dataset Active for Keyword Analysis",

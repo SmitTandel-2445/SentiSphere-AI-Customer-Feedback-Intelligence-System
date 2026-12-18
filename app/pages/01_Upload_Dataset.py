@@ -7,6 +7,7 @@ import streamlit as st
 
 from app.backend_service import (
     clear_active_dataset,
+    get_active_quality_summary,
     get_active_reviews_df,
     get_dataset_mode,
     get_dataset_status,
@@ -210,6 +211,7 @@ def render_page() -> None:
     display_preview = active_df[preview_cols] if preview_cols else active_df
     render_styled_table(display_preview, max_rows=15, badge_columns=("sentiment", "predicted_sentiment"))
 
+    quality = get_active_quality_summary() or {}
     c_cols, c_qual = st.columns([1.2, 1.0])
     with c_cols:
         render_section_header(
@@ -217,14 +219,7 @@ def render_page() -> None:
             subtitle="Field types, non-null counts, and missing counts.",
             icon_name="tags",
         )
-        schema_df = pd.DataFrame(
-            {
-                "Column Name": [str(c) for c in active_df.columns],
-                "Data Type": [str(active_df[c].dtype) for c in active_df.columns],
-                "Non-Null": [f"{int(active_df[c].notna().sum()):,}" for c in active_df.columns],
-                "Missing": [f"{int(active_df[c].isna().sum()):,}" for c in active_df.columns],
-            }
-        )
+        schema_df = quality.get("schema_df", pd.DataFrame())
         render_styled_table(schema_df, max_rows=50, badge_columns=())
 
     with c_qual:
@@ -235,8 +230,8 @@ def render_page() -> None:
             badge_text="Verified",
             badge_tone="positive",
         )
-        total_missing = int(active_df.isna().sum().sum())
-        duplicate_rows = int(active_df.duplicated().sum())
+        total_missing = quality.get("total_missing", 0)
+        duplicate_rows = quality.get("duplicate_rows", 0)
         has_cleaned = "cleaned_text" in active_df.columns
         has_sentiment = "sentiment" in active_df.columns
 

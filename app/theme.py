@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Dict
 
 import streamlit as st
@@ -91,10 +92,19 @@ def get_theme_colors(theme_name: str | None = None) -> Dict[str, str]:
     return THEME_PALETTES[active]
 
 
+@lru_cache(maxsize=2)
+def _read_css_cached(path_str: str, mtime_ns: int) -> str:
+    """Read and cache global CSS in memory, invalidating automatically on file change."""
+    del mtime_ns  # Used strictly as cache key.
+    from pathlib import Path
+
+    return Path(path_str).read_text(encoding="utf-8")
+
+
 def _load_base_css() -> str:
-    """Read the global CSS file from assets/styles/main.css."""
+    """Read the global CSS file from assets/styles/main.css using mtime cache."""
     if STYLES_PATH.exists():
-        return STYLES_PATH.read_text(encoding="utf-8")
+        return _read_css_cached(str(STYLES_PATH), STYLES_PATH.stat().st_mtime_ns)
     return ""
 
 

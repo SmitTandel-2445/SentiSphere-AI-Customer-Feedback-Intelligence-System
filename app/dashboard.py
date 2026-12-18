@@ -14,8 +14,9 @@ if str(_PROJECT_ROOT) not in sys.path:
 
 from app.backend_service import (
     clear_active_dataset,
-    get_active_analytics_bundle,
+    get_active_filter_options,
     get_active_reviews_df,
+    get_active_sentiment_bundle,
     get_active_topics_bundle,
     get_dataset_mode,
     get_dataset_status,
@@ -97,7 +98,7 @@ def render_overview_page() -> None:
             st.rerun()
 
     active_df = get_active_reviews_df()
-    analytics = get_active_analytics_bundle()
+    analytics = get_active_sentiment_bundle()
     if active_df is None or active_df.empty or analytics is None:
         render_empty_state(
             "No Feedback Dataset Active",
@@ -206,9 +207,8 @@ def render_overview_page() -> None:
         badge_tone="accent",
     )
 
-    group_col = "product_category" if "product_category" in active_df.columns else (
-        "product_name" if "product_name" in active_df.columns else None
-    )
+    filter_opts = get_active_filter_options()
+    group_col = filter_opts.get("group_col")
 
     f1, f2, f3 = st.columns([2.2, 1.1, 1.4])
     with f1:
@@ -218,18 +218,13 @@ def render_overview_page() -> None:
             key="overview_search",
         )
     with f2:
-        sentiments = (
-            ["All"] + sorted(active_df["sentiment"].dropna().astype(str).unique().tolist())
-            if "sentiment" in active_df.columns
-            else ["All"]
-        )
+        sentiments = filter_opts.get("sentiment_options", ["All"])
         selected_sentiment = st.selectbox("Filter by Sentiment", sentiments, key="overview_sentiment_filter")
     with f3:
         if group_col:
-            top_groups = active_df[group_col].dropna().astype(str).value_counts().head(40).index.tolist()
             selected_group = st.selectbox(
                 "Filter by Product / Category",
-                ["All"] + top_groups,
+                filter_opts.get("top_group_options", ["All"]),
                 key="overview_category_filter",
             )
         else:

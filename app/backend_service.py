@@ -35,6 +35,7 @@ DATASET_MODE_KEY = "dataset_mode"  # 'cleaned' | 'uploaded' | 'empty'
 UPLOADED_DF_KEY = "uploaded_df"
 UPLOADED_META_KEY = "uploaded_meta"
 UPLOADED_TOPICS_KEY = "uploaded_topics"
+UPLOADED_CACHE_KEY = "uploaded_analytics_cache"
 AI_INSIGHTS_CACHE_KEY = "cached_ai_insights"
 
 
@@ -48,6 +49,8 @@ def initialize_backend_state() -> None:
         st.session_state[UPLOADED_META_KEY] = None
     if UPLOADED_TOPICS_KEY not in st.session_state:
         st.session_state[UPLOADED_TOPICS_KEY] = None
+    if UPLOADED_CACHE_KEY not in st.session_state:
+        st.session_state[UPLOADED_CACHE_KEY] = {}
     if AI_INSIGHTS_CACHE_KEY not in st.session_state:
         st.session_state[AI_INSIGHTS_CACHE_KEY] = None
 
@@ -64,6 +67,7 @@ def clear_active_dataset() -> None:
     st.session_state[UPLOADED_DF_KEY] = None
     st.session_state[UPLOADED_META_KEY] = None
     st.session_state[UPLOADED_TOPICS_KEY] = None
+    st.session_state[UPLOADED_CACHE_KEY] = {}
     st.session_state[AI_INSIGHTS_CACHE_KEY] = None
     st.session_state[DATASET_MODE_KEY] = "empty"
 
@@ -75,37 +79,140 @@ def restore_cleaned_dataset() -> None:
     st.session_state[DATASET_MODE_KEY] = "cleaned" if CLEANED_DATA_PATH.exists() else "empty"
 
 
-@st.cache_data(show_spinner=False)
+def _compute_filter_options(df: pd.DataFrame) -> Dict[str, Any]:
+    """Extract sorted sentiment and top category/product filter options once."""
+    group_col = (
+        "product_category"
+        if "product_category" in df.columns
+        else ("product_name" if "product_name" in df.columns else None)
+    )
+    sentiment_options = (
+        ["All"] + sorted(df["sentiment"].dropna().astype(str).unique().tolist())
+        if "sentiment" in df.columns
+        else ["All"]
+    )
+    top_group_options = (
+        ["All"] + df[group_col].dropna().astype(str).value_counts().head(40).index.tolist()
+        if group_col
+        else ["All"]
+    )
+    return {
+        "group_col": group_col,
+        "sentiment_options": sentiment_options,
+        "top_group_options": top_group_options,
+    }
+
+
+def _compute_quality_summary(df: pd.DataFrame) -> Dict[str, Any]:
+    """Compute column schema table, missing count, and duplicate count once."""
+    schema_rows = {
+        "Column Name": [str(c) for c in df.columns],
+        "Data Type": [str(df[c].dtype) for c in df.columns],
+        "Non-Null": [f"{int(df[c].notna().sum()):,}" for c in df.columns],
+        "Missing": [f"{int(df[c].isna().sum()):,}" for c in df.columns],
+    }
+    return {
+        "schema_df": pd.DataFrame(schema_rows),
+        "total_missing": int(df.isna().sum().sum()),
+        "duplicate_rows": int(df.duplicated().sum()),
+    }
+
+
+@st.cache_resource(show_spinner=False)
 def load_cleaned_dataset_cached() -> Optional[pd.DataFrame]:
-    """Load data/processed/cleaned_reviews.csv once and cache across reruns."""
+    """Load data/processed/cleaned_reviews.csv once as a shared read-only DataFrame."""
     if not CLEANED_DATA_PATH.exists():
         return None
-    return pd.read_csv(CLEANED_DATA_PATH, low_memory=False)
+    try:
+        return pd.read_csv(CLEANED_DATA_PATH, engine="pyarrow")
+    except Exception:
+        return pd.read_csv(CLEANED_DATA_PATH, low_memory=False)
 
 
 @st.cache_data(show_spinner=False)
-def get_cleaned_analytics_bundle() -> Optional[Dict[str, Any]]:
-    """Compute and cache sentiment, keyword, and category analytics for cleaned_reviews.csv."""
+def get_cleaned_sentiment_summary_bundle() -> Optional[Dict[str, Any]]:
+    """Compute and cache fast polarity summaries, distributions, and filter options."""
     df = load_cleaned_dataset_cached()
     if df is None or df.empty:
         return None
-
-    sent_summary = compute_sentiment_summary(df)
-    by_rating = get_sentiment_by_rating(df)
-    by_category = get_sentiment_by_category(df, top_n=12)
-    trends = get_sentiment_trends(df)
-    keywords = extract_sentiment_keywords(df, top_n=12, min_df=20)
-    category_keywords = extract_category_keywords(df, top_categories=10, top_n=10)
-    categories = analyze_categories(df, top_n=12)
-
     return {
-        "sentiment_summary": sent_summary,
-        "by_rating": by_rating,
-        "by_category": by_category,
-        "trends": trends,
-        "keywords": keywords,
-        "category_keywords": category_keywords,
-        "categories": categories,
+        "sentiment_summary": compute_sentiment_summary(df),
+        "by_rating": get_sentiment_by_rating(df),
+        "by_category": get_sentiment_by_category(df, top_n=12),
+        "trends": get_sentiment_trends(df),
+        "filter_options": _compute_filter_options(df),
+    }
+
+
+@st.cache_data(show_spinner=False)
+def get_cleaned_sentiment_keywords_cached() -> Optional[Dict[str, pd.DataFrame]]:
+    """Compute and cache overall and per-polarity keywords for the cleaned dataset."""
+    df = load_cleaned_dataset_cached()
+    if df is None or df.empty:
+        return None
+    return extract_sentiment_keywords(df, top_n=12, min_df=20)
+
+
+@st.cache_data(show_spinner=False)
+def get_cleaned_category_keywords_cached() -> Optional[Dict[str, pd.DataFrame]]:
+    """Compute and cache per-category/product keywords for the cleaned dataset."""
+    df = load_cleaned_dataset_cached()
+    if df is None or df.empty:
+        return None
+    return extract_category_keywords(df, top_categories=10, top_n=10)
+
+
+@st.cache_data(show_spinner=False)
+def get_cleaned_categories_cached() -> Optional[Dict[str, Any]]:
+    """Compute and cache category analytics highlights for the cleaned dataset."""
+    df = load_cleaned_dataset_cached()
+    if df is None or df.empty:
+        return None
+    return analyze_categories(df, top_n=12)
+
+
+@st.cache_data(show_spinner=False)
+def get_cleaned_quality_summary_cached() -> Optional[Dict[str, Any]]:
+    """Compute and cache schema and duplicate/missing metrics for cleaned_reviews.csv."""
+    df = load_cleaned_dataset_cached()
+    if df is None or df.empty:
+        return None
+    return _compute_quality_summary(df)
+
+
+@st.cache_data(show_spinner=False)
+def get_cleaned_evidence_cached() -> Optional[Dict[str, Any]]:
+    """Compute and cache deterministic statistical evidence bundle for cleaned_reviews.csv."""
+    df = load_cleaned_dataset_cached()
+    sent_bundle = get_cleaned_sentiment_summary_bundle()
+    keywords = get_cleaned_sentiment_keywords_cached()
+    categories = get_cleaned_categories_cached()
+    topics = get_active_topics_bundle()
+    if df is None or df.empty or not sent_bundle:
+        return None
+    return build_evidence_bundle(
+        df=df,
+        sentiment_summary=sent_bundle["sentiment_summary"],
+        topics_summary=topics["topics_summary"] if topics else None,
+        keywords_dict=keywords,
+        category_summary=categories["summary"] if categories else None,
+    )
+
+
+def get_cleaned_analytics_bundle() -> Optional[Dict[str, Any]]:
+    """Return complete cached analytics bundle for cleaned_reviews.csv."""
+    sent_bundle = get_cleaned_sentiment_summary_bundle()
+    if sent_bundle is None:
+        return None
+    return {
+        "sentiment_summary": sent_bundle["sentiment_summary"],
+        "by_rating": sent_bundle["by_rating"],
+        "by_category": sent_bundle["by_category"],
+        "trends": sent_bundle["trends"],
+        "filter_options": sent_bundle["filter_options"],
+        "keywords": get_cleaned_sentiment_keywords_cached(),
+        "category_keywords": get_cleaned_category_keywords_cached(),
+        "categories": get_cleaned_categories_cached(),
     }
 
 
@@ -225,6 +332,7 @@ def process_uploaded_csv(
     initialize_backend_state()
     st.session_state[UPLOADED_DF_KEY] = cleaned_df
     st.session_state[UPLOADED_TOPICS_KEY] = topics_result
+    st.session_state[UPLOADED_CACHE_KEY] = {}
     st.session_state[AI_INSIGHTS_CACHE_KEY] = None
     st.session_state[UPLOADED_META_KEY] = {
         "filename": filename,
@@ -240,24 +348,112 @@ def process_uploaded_csv(
     return True, val_result, clean_summary
 
 
-def get_active_analytics_bundle() -> Optional[Dict[str, Any]]:
-    """Return analytics bundle for the currently active dataset ('cleaned' or 'uploaded')."""
+def _get_uploaded_cache_slot() -> Tuple[Optional[pd.DataFrame], Optional[Dict[str, Any]]]:
+    """Return active uploaded DataFrame and its per-upload cache dictionary."""
+    df = get_active_reviews_df()
+    if df is None or df.empty:
+        return None, None
+    cache = st.session_state.setdefault(UPLOADED_CACHE_KEY, {})
+    return df, cache
+
+
+def get_active_sentiment_bundle() -> Optional[Dict[str, Any]]:
+    """Return lightweight sentiment summaries, charts, and filter options for active data."""
     mode = get_dataset_mode()
     if mode == "empty":
         return None
     if mode == "uploaded":
-        df = get_active_reviews_df()
-        if df is None or df.empty:
+        df, cache = _get_uploaded_cache_slot()
+        if df is None:
             return None
+        if "sentiment_bundle" not in cache:
+            cache["sentiment_bundle"] = {
+                "sentiment_summary": compute_sentiment_summary(df),
+                "by_rating": get_sentiment_by_rating(df),
+                "by_category": get_sentiment_by_category(df, top_n=12),
+                "trends": get_sentiment_trends(df),
+                "filter_options": _compute_filter_options(df),
+            }
+        return cache["sentiment_bundle"]
+    return get_cleaned_sentiment_summary_bundle()
+
+
+def get_active_filter_options() -> Dict[str, Any]:
+    """Return cached dropdown filter options for Overview and Sentiment tables."""
+    bundle = get_active_sentiment_bundle()
+    if bundle and "filter_options" in bundle:
+        return bundle["filter_options"]
+    return {"group_col": None, "sentiment_options": ["All"], "top_group_options": ["All"]}
+
+
+def get_active_quality_summary() -> Optional[Dict[str, Any]]:
+    """Return cached schema and missing/duplicate summary for Upload Dataset page."""
+    mode = get_dataset_mode()
+    if mode == "empty":
+        return None
+    if mode == "uploaded":
+        df, cache = _get_uploaded_cache_slot()
+        if df is None:
+            return None
+        if "quality" not in cache:
+            cache["quality"] = _compute_quality_summary(df)
+        return cache["quality"]
+    return get_cleaned_quality_summary_cached()
+
+
+def get_active_keywords_bundle() -> Optional[Dict[str, Any]]:
+    """Return sentiment keywords, category keywords, and category highlights for Keyword Analysis."""
+    mode = get_dataset_mode()
+    if mode == "empty":
+        return None
+    if mode == "uploaded":
+        df, cache = _get_uploaded_cache_slot()
+        if df is None:
+            return None
+        if "keywords" not in cache:
+            cache["keywords"] = extract_sentiment_keywords(df, top_n=12, min_df=2)
+        if "category_keywords" not in cache:
+            cache["category_keywords"] = extract_category_keywords(df, top_categories=10, top_n=10)
+        if "categories" not in cache:
+            cache["categories"] = analyze_categories(df, top_n=12)
         return {
-            "sentiment_summary": compute_sentiment_summary(df),
-            "by_rating": get_sentiment_by_rating(df),
-            "by_category": get_sentiment_by_category(df, top_n=12),
-            "trends": get_sentiment_trends(df),
-            "keywords": extract_sentiment_keywords(df, top_n=12, min_df=2),
-            "category_keywords": extract_category_keywords(df, top_categories=10, top_n=10),
-            "categories": analyze_categories(df, top_n=12),
+            "keywords": cache["keywords"],
+            "category_keywords": cache["category_keywords"],
+            "categories": cache["categories"],
         }
+    return {
+        "keywords": get_cleaned_sentiment_keywords_cached(),
+        "category_keywords": get_cleaned_category_keywords_cached(),
+        "categories": get_cleaned_categories_cached(),
+    }
+
+
+def get_active_categories_bundle() -> Optional[Dict[str, Any]]:
+    """Return category analytics summary and highlights without computing per-category keywords."""
+    mode = get_dataset_mode()
+    if mode == "empty":
+        return None
+    if mode == "uploaded":
+        df, cache = _get_uploaded_cache_slot()
+        if df is None:
+            return None
+        if "categories" not in cache:
+            cache["categories"] = analyze_categories(df, top_n=12)
+        return cache["categories"]
+    return get_cleaned_categories_cached()
+
+
+def get_active_analytics_bundle() -> Optional[Dict[str, Any]]:
+    """Return full analytics bundle for the active dataset ('cleaned' or 'uploaded')."""
+    mode = get_dataset_mode()
+    if mode == "empty":
+        return None
+    if mode == "uploaded":
+        sent = get_active_sentiment_bundle()
+        kw = get_active_keywords_bundle()
+        if sent is None or kw is None:
+            return None
+        return {**sent, **kw}
     return get_cleaned_analytics_bundle()
 
 
@@ -303,19 +499,30 @@ def get_sample_model_predictions(limit: int = 100) -> pd.DataFrame:
 
 
 def get_evidence_snapshot() -> Optional[Dict[str, Any]]:
-    """Build deterministic statistical evidence snapshot for Business Insights."""
-    df = get_active_reviews_df()
-    analytics = get_active_analytics_bundle()
-    topics = get_active_topics_bundle()
-    if df is None or df.empty or not analytics:
+    """Return cached deterministic statistical evidence snapshot for Business Insights & Overview."""
+    mode = get_dataset_mode()
+    if mode == "empty":
         return None
-    return build_evidence_bundle(
-        df=df,
-        sentiment_summary=analytics["sentiment_summary"],
-        topics_summary=topics["topics_summary"] if topics else None,
-        keywords_dict=analytics["keywords"],
-        category_summary=analytics["categories"]["summary"] if analytics.get("categories") else None,
-    )
+    if mode == "uploaded":
+        df, cache = _get_uploaded_cache_slot()
+        if df is None:
+            return None
+        if "evidence" not in cache:
+            sent = get_active_sentiment_bundle()
+            if "keywords" not in cache:
+                cache["keywords"] = extract_sentiment_keywords(df, top_n=12, min_df=2)
+            if "categories" not in cache:
+                cache["categories"] = analyze_categories(df, top_n=12)
+            topics = get_active_topics_bundle()
+            cache["evidence"] = build_evidence_bundle(
+                df=df,
+                sentiment_summary=sent["sentiment_summary"] if sent else None,
+                topics_summary=topics["topics_summary"] if topics else None,
+                keywords_dict=cache["keywords"],
+                category_summary=cache["categories"]["summary"] if cache.get("categories") else None,
+            )
+        return cache["evidence"]
+    return get_cleaned_evidence_cached()
 
 
 def get_or_generate_ai_insights(force_refresh: bool = False) -> Optional[Dict[str, Any]]:
