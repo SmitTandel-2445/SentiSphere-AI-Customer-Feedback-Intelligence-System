@@ -1,0 +1,48 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# Trained model artifacts (keep .gitkeep)
+models/*.pkl
+models/*.joblib
+!models/.gitkeep
+
+# Raw and processed datasets (keep .gitkeep and data/sample_reviews.csv)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Local Hugging Face / cache & logs
+.cache/
+*.log
+
+# Secrets, environment variables, and local Streamlit state
+.env
+.env.*
+.streamlit/secrets.toml
+
+# IDE & OS artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

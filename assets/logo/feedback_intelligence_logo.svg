@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="teal" x1="92" y1="78" x2="414" y2="430" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2DD4BF"/>
+      <stop offset="1" stop-color="#0F9F91"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="142" y1="132" x2="365" y2="356" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#252D30"/>
+      <stop offset="1" stop-color="#171D20"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer insight frame -->
+  <path d="M256 42 420 137v190L256 422 92 327V137L256 42Z"
+        stroke="url(#teal)" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M256 75 391 153v158l-135 78-135-78V153l135-78Z"
+        fill="#111315" stroke="#344247" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- Three incoming feedback signals -->
+  <path d="M143 196h54M143 226h37" stroke="#2DD4BF" stroke-width="13" stroke-linecap="round"/>
+  <path d="M369 196h-54M369 226h-37" stroke="#2DD4BF" stroke-width="13" stroke-linecap="round"/>
+  <path d="M256 116v35" stroke="#2DD4BF" stroke-width="13" stroke-linecap="round"/>
+
+  <!-- Central intelligence / insight node -->
+  <path d="M256 151 333 195v89l-77 45-77-45v-89l77-44Z"
+        fill="url(#panel)" stroke="url(#teal)" stroke-width="9" stroke-linejoin="round"/>
+  <path d="m256 185 48 28v55l-48 28-48-28v-55l48-28Z"
+        fill="#123B39" stroke="#2DD4BF" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- Insight spark -->
+  <path d="m256 204 11 30 30 11-30 11-11 30-11-30-30-11 30-11 11-30Z"
+        fill="#5EEAD4"/>
+  <circle cx="256" cy="245" r="7" fill="#111315"/>
+
+  <!-- Analytics base -->
+  <path d="M164 356h184" stroke="#405056" stroke-width="9" stroke-linecap="round"/>
+  <path d="M190 356v-27M224 356v-46M258 356v-65M292 356v-39M326 356v-53"
+        stroke="url(#teal)" stroke-width="13" stroke-linecap="round"/>
+
+  <!-- Small signal dots -->
+  <circle cx="118" cy="256" r="8" fill="#2DD4BF"/>
+  <circle cx="394" cy="256" r="8" fill="#2DD4BF"/>
+  <circle cx="256" cy="102" r="8" fill="#2DD4BF"/>
+</svg>

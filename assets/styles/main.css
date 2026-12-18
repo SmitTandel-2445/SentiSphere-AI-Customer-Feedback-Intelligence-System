@@ -1,0 +1,1180 @@
+/* ==========================================================================
+   AI Customer Feedback Intelligence System — Global Design System
+   ========================================================================== */
+
+/* 1. Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap');
+
+/* 2. Global Styles */
+html, body, .stApp {
+    background-color: var(--bg-main) !important;
+    color: var(--text-primary) !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+.main .block-container {
+    background-color: var(--bg-main) !important;
+    color: var(--text-primary) !important;
+}
+
+.main .block-container,
+[data-testid="stMainBlockContainer"] {
+    padding-top: 0.75rem !important;
+    padding-bottom: 3rem !important;
+    padding-left: 2.25rem !important;
+    padding-right: 2.25rem !important;
+    max-width: 1400px !important;
+    overflow: visible !important;
+}
+
+/* Collapse default Streamlit top header gap while keeping sidebar expand button reachable in DOM */
+[data-testid="stHeader"] {
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    overflow: visible !important;
+    z-index: 1 !important;
+}
+
+[data-testid="stToolbar"] {
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+[data-testid="stToolbarActions"],
+[data-testid="stMainMenu"],
+[data-testid="stAppDeployButton"] {
+    display: none !important;
+}
+
+[data-testid="stExpandSidebarButton"] {
+    position: fixed !important;
+    top: -120px !important;
+    left: -120px !important;
+    opacity: 0 !important;
+}
+
+/* Prevent horizontal overflow without breaking position: sticky */
+.stApp, [data-testid="stMain"] {
+    overflow-x: clip !important;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.5rem 0;
+}
+
+/* 3. Theme Variables (Defaults; dynamically overridden by app/theme.py) */
+:root {
+    --font-display: 'Alfa Slab One', Georgia, serif;
+    --font-editorial: 'Instrument Serif', Georgia, serif;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 4. Typography */
+h1, h2, h3, .fi-editorial-heading {
+    font-family: 'Instrument Serif', Georgia, serif !important;
+    color: var(--text-primary) !important;
+    letter-spacing: -0.015em;
+    font-weight: 400 !important;
+}
+
+h4, h5, h6, p, span, div, label, li, td, th, input, textarea, select, button {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+p, .stMarkdown p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.fi-brand-title {
+    font-family: 'Alfa Slab One', Georgia, serif !important;
+    font-size: 1.35rem;
+    letter-spacing: 0.01em;
+    color: var(--text-primary);
+    line-height: 1.15;
+    margin: 0;
+}
+
+.fi-brand-subtitle {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin: 0.15rem 0 0 0;
+    line-height: 1.35;
+}
+
+.fi-page-title {
+    font-family: 'Instrument Serif', Georgia, serif !important;
+    font-size: clamp(2rem, 3.2vw, 2.75rem);
+    line-height: 1.08;
+    color: var(--text-primary);
+    margin: 0;
+    font-weight: 400;
+}
+
+.fi-page-subtitle {
+    font-size: 0.96rem;
+    color: var(--text-secondary);
+    margin: 0.35rem 0 0 0;
+    max-width: 68ch;
+}
+
+.fi-section-title {
+    font-family: 'Instrument Serif', Georgia, serif !important;
+    font-size: 1.55rem;
+    line-height: 1.15;
+    color: var(--text-primary);
+    margin: 0;
+    font-weight: 400;
+}
+
+.fi-section-subtitle {
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    margin: 0.2rem 0 0 0;
+}
+
+/* 5. Sidebar and Navigation */
+[data-testid="stSidebar"] {
+    background-color: var(--bg-sidebar) !important;
+    border-right: 1px solid var(--border) !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+    background-color: var(--bg-sidebar) !important;
+    padding-top: 1rem !important;
+}
+
+[data-testid="stSidebarNav"] {
+    padding-top: 0.25rem !important;
+}
+
+[data-testid="stSidebarNav"] ul {
+    gap: 0.2rem;
+}
+
+[data-testid="stSidebarNav"] a {
+    border-radius: var(--radius-sm) !important;
+    color: var(--text-secondary) !important;
+    font-weight: 500 !important;
+    padding: 0.5rem 0.75rem !important;
+    margin: 0.1rem 0.5rem !important;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+    border: 1px solid transparent;
+}
+
+[data-testid="stSidebarNav"] a:hover {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+}
+
+[data-testid="stSidebarNav"] a[aria-current="page"] {
+    background-color: var(--accent-soft) !important;
+    color: var(--accent) !important;
+    border: 1px solid var(--border) !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stSidebarNav"] a span {
+    color: inherit !important;
+    font-size: 0.88rem !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebarHeader"] button,
+[data-testid="collapsedControl"] button {
+    background-color: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm) !important;
+    box-shadow: var(--shadow-sm) !important;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast) !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button:hover,
+[data-testid="stSidebarHeader"] button:hover,
+[data-testid="collapsedControl"] button:hover {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button span,
+[data-testid="stSidebarCollapseButton"] button [data-testid="stIconMaterial"],
+[data-testid="stSidebarHeader"] button span,
+[data-testid="stSidebarHeader"] button [data-testid="stIconMaterial"],
+[data-testid="collapsedControl"] button span,
+[data-testid="collapsedControl"] button [data-testid="stIconMaterial"] {
+    color: var(--text-primary) !important;
+    font-weight: 600 !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button svg,
+[data-testid="stSidebarHeader"] button svg,
+[data-testid="collapsedControl"] button svg {
+    color: var(--text-primary) !important;
+    fill: currentColor !important;
+    stroke: currentColor !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button:hover span,
+[data-testid="stSidebarCollapseButton"] button:hover [data-testid="stIconMaterial"],
+[data-testid="stSidebarHeader"] button:hover span,
+[data-testid="stSidebarHeader"] button:hover [data-testid="stIconMaterial"],
+[data-testid="collapsedControl"] button:hover span,
+[data-testid="collapsedControl"] button:hover [data-testid="stIconMaterial"],
+[data-testid="stSidebarCollapseButton"] button:hover svg,
+[data-testid="stSidebarHeader"] button:hover svg {
+    color: var(--accent) !important;
+}
+
+.fi-sidebar-brand {
+    padding: 0.75rem 0.9rem 0.9rem 0.9rem;
+    margin: 0 0.5rem 0.75rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+}
+
+.fi-sidebar-brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent-soft);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.fi-sidebar-footer {
+    margin: 0.75rem 0 0 0;
+    padding: 0.85rem 0.9rem;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-sizing: border-box;
+    width: 100%;
+    overflow: hidden;
+}
+
+.fi-sidebar-footer .fi-badge {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.35;
+    border-radius: var(--radius-sm);
+    padding: 0.35rem 0.55rem;
+    box-sizing: border-box;
+}
+
+.fi-sidebar-footer .fi-badge svg {
+    flex-shrink: 0;
+}
+
+/* 6. Header */
+[data-testid="stLayoutWrapper"]:has(> .st-key-fi_sticky_header) {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 990 !important;
+}
+
+.st-key-fi_sticky_header {
+    background-color: var(--bg-sidebar) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-md) !important;
+    padding: 0.65rem 1rem !important;
+    margin-bottom: 1.1rem !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+.st-key-fi_sticky_header [data-testid="stHorizontalBlock"] {
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 0.6rem !important;
+}
+
+.st-key-fi_sticky_header [data-testid="stColumn"]:first-child {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+}
+
+.fi-header-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    width: auto;
+    min-height: 36px;
+    padding: 0.4rem 0.72rem;
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+    white-space: nowrap;
+}
+
+.fi-hamburger-lines {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 14px;
+    height: 10px;
+    flex-shrink: 0;
+}
+
+.fi-hamburger-lines span {
+    display: block;
+    width: 100%;
+    height: 1.75px;
+    border-radius: 2px;
+    background-color: currentColor;
+}
+
+.fi-header-menu-btn:hover,
+.fi-header-menu-btn[aria-expanded="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+    background-color: var(--bg-secondary);
+}
+
+.fi-topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.1rem 0;
+}
+
+.fi-brand-logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.fi-brand-logo-img {
+    display: block;
+    object-fit: contain;
+}
+
+.fi-brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background-color: var(--accent-soft);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.fi-page-header {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.35rem 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.fi-page-header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 240px;
+    flex: 1 1 420px;
+}
+
+.fi-page-header-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.fi-section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 1.25rem 0 0.85rem 0;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.fi-section-header-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+}
+
+.fi-section-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+/* 7. KPI Cards */
+.fi-kpi-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.15rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition-fast), transform var(--transition-fast);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.fi-kpi-card:hover {
+    border-color: var(--accent);
+}
+
+.fi-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.fi-kpi-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.01em;
+}
+
+.fi-kpi-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    background-color: var(--bg-secondary);
+    color: var(--accent);
+    flex-shrink: 0;
+}
+
+.fi-kpi-icon.tone-positive {
+    background-color: var(--positive-soft);
+    color: var(--positive);
+}
+
+.fi-kpi-icon.tone-negative {
+    background-color: var(--negative-soft);
+    color: var(--negative);
+}
+
+.fi-kpi-icon.tone-neutral {
+    background-color: var(--neutral-soft);
+    color: var(--neutral);
+}
+
+.fi-kpi-value {
+    font-family: 'Instrument Serif', Georgia, serif !important;
+    font-size: 2.15rem;
+    line-height: 1;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+}
+
+.fi-kpi-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.fi-card {
+    background-color: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-md) !important;
+    padding: 1.2rem 1.3rem !important;
+    box-shadow: var(--shadow-sm) !important;
+    margin-bottom: 0.85rem !important;
+}
+
+[class*="st-key-fi_card_"] {
+    background-color: var(--bg-panel) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-md) !important;
+    padding: 1.2rem 1.3rem !important;
+    box-shadow: var(--shadow-sm) !important;
+    margin-bottom: 0.85rem !important;
+    height: auto !important;
+}
+
+.fi-insight-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.15rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.fi-insight-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem;
+}
+
+.fi-insight-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.fi-insight-title {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.fi-insight-body {
+    font-size: 0.87rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 0;
+}
+
+.fi-insight-footer {
+    font-size: 0.77rem;
+    color: var(--text-muted);
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+}
+
+/* 8. Chart Containers */
+[data-testid="stVerticalBlockBorderWrapper"],
+[data-testid="stVerticalBlock"] {
+    border-color: var(--border) !important;
+}
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: var(--bg-panel) !important;
+    border-radius: var(--radius-md) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.fi-chart-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.15rem 0.5rem 1.15rem;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 0.75rem;
+}
+
+.fi-chart-title {
+    font-family: 'Instrument Serif', Georgia, serif !important;
+    font-size: 1.25rem;
+    color: var(--text-primary);
+    margin: 0 0 0.15rem 0;
+}
+
+.fi-chart-caption {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin: 0 0 0.5rem 0;
+}
+
+[data-testid="stPlotlyChart"] {
+    background-color: transparent !important;
+}
+
+/* 9. Tables */
+.fi-table-wrap {
+    background-color: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-md) !important;
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 1rem;
+}
+
+.fi-table,
+.stMarkdown .fi-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: none !important;
+    font-size: 0.86rem;
+    text-align: left;
+    margin: 0 !important;
+}
+
+.fi-table thead tr,
+.stMarkdown .fi-table thead tr {
+    border: none !important;
+}
+
+.fi-table thead th,
+.stMarkdown .fi-table thead th {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-secondary) !important;
+    font-weight: 600;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.75rem 1rem;
+    border: none !important;
+    border-bottom: 1px solid var(--border) !important;
+    white-space: nowrap;
+}
+
+.fi-table tbody tr,
+.stMarkdown .fi-table tbody tr {
+    border: none !important;
+    background-color: transparent !important;
+}
+
+.fi-table tbody td,
+.stMarkdown .fi-table tbody td {
+    padding: 0.8rem 1rem;
+    color: var(--text-primary) !important;
+    border: none !important;
+    border-bottom: 1px solid var(--border) !important;
+    vertical-align: top;
+    line-height: 1.45;
+}
+
+.fi-table tbody tr:last-child td,
+.stMarkdown .fi-table tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+.fi-table tbody tr:hover td,
+.stMarkdown .fi-table tbody tr:hover td {
+    background-color: var(--bg-secondary) !important;
+}
+
+/* 10. Buttons */
+.stButton > button,
+[data-testid="stPopover"] > button {
+    background-color: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm) !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    padding: 0.45rem 0.9rem !important;
+    box-shadow: var(--shadow-sm) !important;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast) !important;
+}
+
+.stButton > button:hover,
+[data-testid="stPopover"] > button:hover {
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
+    background-color: var(--bg-secondary) !important;
+}
+
+.stButton > button[kind="primary"] {
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
+    color: #FFFFFF !important;
+}
+
+.stButton > button[kind="primary"]:hover {
+    background-color: var(--accent-hover) !important;
+    border-color: var(--accent-hover) !important;
+    color: #FFFFFF !important;
+}
+
+/* Popover surface */
+[data-testid="stPopoverBody"] {
+    background-color: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-md) !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+/* 11. Inputs */
+[data-testid="stTextInputRootElement"],
+[data-testid="stTextAreaRootElement"],
+[data-testid="stSelectbox"] [role="group"],
+[data-baseweb="input"],
+[data-baseweb="input"] > div,
+[data-baseweb="base-input"],
+[data-baseweb="select"] > div,
+[data-baseweb="select"] > div > div,
+[data-baseweb="textarea"],
+[data-baseweb="textarea"] > div {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border) !important;
+    color: var(--text-primary) !important;
+    border-radius: var(--radius-sm) !important;
+}
+
+[data-testid="stTextInputRootElement"],
+[data-testid="stTextAreaRootElement"],
+[data-testid="stSelectbox"] [role="group"] {
+    border: 1px solid var(--border) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+[data-testid="stTextInputRootElement"]:focus-within,
+[data-testid="stTextAreaRootElement"]:focus-within,
+[data-testid="stSelectbox"] [role="group"]:focus-within,
+[data-baseweb="input"] > div:focus-within,
+[data-baseweb="select"] > div:focus-within,
+[data-baseweb="textarea"] > div:focus-within {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 1px var(--accent) !important;
+}
+
+[data-testid="stTextInput"] input,
+[data-testid="stTextArea"] textarea,
+[data-testid="stSelectbox"] input,
+[data-testid="stSelectbox"] span,
+[data-testid="stSelectbox"] [role="combobox"],
+[data-baseweb="input"] input,
+[data-baseweb="base-input"] input,
+[data-baseweb="select"] input,
+[data-baseweb="select"] span,
+[data-baseweb="select"] div,
+[data-baseweb="textarea"] textarea {
+    background-color: transparent !important;
+    color: var(--text-primary) !important;
+}
+
+[data-testid="stTextInput"] input::placeholder,
+[data-testid="stTextArea"] textarea::placeholder,
+[data-baseweb="input"] input::placeholder,
+[data-baseweb="textarea"] textarea::placeholder {
+    color: var(--text-muted) !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stSelectbox"] svg,
+[data-baseweb="select"] svg {
+    fill: var(--text-secondary) !important;
+    color: var(--text-secondary) !important;
+}
+
+/* Selectbox dropdown menus */
+[data-testid="stSelectboxVirtualDropdown"],
+[data-baseweb="popover"],
+[data-baseweb="popover"] > div,
+[data-baseweb="menu"],
+[role="listbox"] {
+    background-color: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm) !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+[role="option"] {
+    background-color: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+}
+
+[role="option"]:hover,
+[role="option"][aria-selected="true"] {
+    background-color: var(--bg-secondary) !important;
+    color: var(--accent) !important;
+}
+
+[data-testid="stWidgetLabel"] p,
+[data-testid="stWidgetLabel"] label {
+    color: var(--text-secondary) !important;
+    font-size: 0.82rem !important;
+    font-weight: 500 !important;
+}
+
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploaderDropzone"] {
+    background-color: var(--bg-recessed) !important;
+    border: 1.5px dashed var(--border) !important;
+    border-radius: var(--radius-md) !important;
+    padding: 1.35rem !important;
+    color: var(--text-primary) !important;
+}
+
+[data-testid="stFileUploader"] section:hover,
+[data-testid="stFileUploaderDropzone"]:hover {
+    border-color: var(--accent) !important;
+}
+
+[data-testid="stFileUploader"] small,
+[data-testid="stFileUploader"] span,
+[data-testid="stFileUploaderDropzone"] small,
+[data-testid="stFileUploaderDropzone"] span,
+[data-testid="stFileUploaderDropzoneInstructions"] {
+    color: var(--text-secondary) !important;
+}
+
+[data-testid="stFileUploader"] button,
+[data-testid="stFileUploaderDropzone"] button {
+    background-color: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+[data-testid="stAlert"] {
+    background-color: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-md) !important;
+    color: var(--text-primary) !important;
+}
+
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span {
+    color: var(--text-primary) !important;
+}
+
+code {
+    background-color: var(--bg-secondary) !important;
+    color: var(--accent) !important;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.1rem 0.35rem;
+    font-size: 0.84em;
+}
+
+/* Tabs & Expanders */
+[data-baseweb="tab-list"] {
+    border-bottom: 1px solid var(--border) !important;
+}
+
+[data-baseweb="tab"] {
+    color: var(--text-secondary) !important;
+}
+
+[data-baseweb="tab"][aria-selected="true"] {
+    color: var(--accent) !important;
+}
+
+[data-testid="stExpander"] {
+    background-color: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-md) !important;
+}
+
+/* 12. Badges */
+.fi-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background-color: var(--bg-secondary);
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.fi-badge.tone-accent {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    border-color: transparent;
+}
+
+.fi-badge.tone-positive {
+    background-color: var(--positive-soft);
+    color: var(--positive);
+    border-color: transparent;
+}
+
+.fi-badge.tone-negative {
+    background-color: var(--negative-soft);
+    color: var(--negative);
+    border-color: transparent;
+}
+
+.fi-badge.tone-neutral {
+    background-color: var(--neutral-soft);
+    color: var(--neutral);
+    border-color: transparent;
+}
+
+.fi-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+}
+
+.fi-tag {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.76rem;
+    background-color: var(--bg-secondary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+}
+
+/* 13. Empty States */
+.fi-empty-state {
+    background-color: var(--bg-card);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    margin: 1rem 0;
+}
+
+.fi-empty-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fi-empty-title {
+    font-family: 'Instrument Serif', Georgia, serif !important;
+    font-size: 1.45rem;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.fi-empty-desc {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    max-width: 52ch;
+    margin: 0;
+}
+
+/* About Page Free-Floating Hero Illustration & Glow */
+.fi-about-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 330px;
+    padding: 1rem 0;
+    background: transparent;
+    border: none;
+    overflow: visible;
+}
+
+.fi-about-glow {
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(25, 184, 166, 0.34) 0%,
+        rgba(25, 184, 166, 0.14) 42%,
+        rgba(25, 184, 166, 0.0) 72%
+    );
+    filter: blur(18px);
+    pointer-events: none;
+    animation: fiAboutGlowPulse 4.6s ease-in-out infinite;
+}
+
+.fi-about-float {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 18px 34px rgba(25, 184, 166, 0.18));
+    animation: fiAboutFloat 4.4s ease-in-out infinite;
+}
+
+.fi-about-float img {
+    display: block;
+    max-width: 290px;
+    width: 100%;
+    height: auto;
+}
+
+.fi-page-header-art {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+}
+
+.fi-about-stage-sm {
+    min-height: 150px;
+    padding: 0.15rem 0.5rem;
+}
+
+.fi-about-glow-sm {
+    width: 175px;
+    height: 175px;
+    filter: blur(14px);
+}
+
+.fi-about-stage-sm .fi-about-float img {
+    max-width: 155px;
+}
+
+@keyframes fiAboutFloat {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+@keyframes fiAboutGlowPulse {
+    0%, 100% {
+        opacity: 0.55;
+        transform: scale(0.92);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+}
+
+/* 13b. Page Load Slide-From-Left Transition */
+@keyframes fiPageSlideFromLeft {
+    0% {
+        opacity: 0;
+        transform: translate3d(-32px, 0, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:not(:has(> .st-key-fi_sticky_header)) {
+    animation: fiPageSlideFromLeft 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(2) {
+    animation-delay: 0ms;
+}
+
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(3) {
+    animation-delay: 35ms;
+}
+
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(4) {
+    animation-delay: 70ms;
+}
+
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(5) {
+    animation-delay: 105ms;
+}
+
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(n+6) {
+    animation-delay: 135ms;
+}
+
+[data-testid="stMain"].fi-page-anim-reset [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:not(:has(> .st-key-fi_sticky_header)) {
+    animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:not(:has(> .st-key-fi_sticky_header)) {
+        animation: none !important;
+    }
+}
+
+/* 14. Responsive Media Queries */
+@media (max-width: 1024px) {
+    .main .block-container,
+    [data-testid="stMainBlockContainer"] {
+        padding-left: 1.25rem !important;
+        padding-right: 1.25rem !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .main .block-container,
+    [data-testid="stMainBlockContainer"] {
+        padding-top: 0.5rem !important;
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
+    }
+
+    .st-key-fi_sticky_header {
+        padding: 0.5rem 0.7rem !important;
+    }
+
+    .fi-brand-subtitle {
+        display: none;
+    }
+
+    .fi-brand-title {
+        font-size: 1.05rem;
+    }
+
+    .fi-page-header {
+        padding: 1rem 1.1rem;
+    }
+
+    .fi-kpi-value {
+        font-size: 1.8rem;
+    }
+
+    .fi-table thead th,
+    .fi-table tbody td {
+        padding: 0.6rem 0.7rem;
+        font-size: 0.8rem;
+    }
+}

@@ -1,0 +1,13 @@
+review_id,review_text,sentiment,product_category,rating
+REV-001,"Synthetic test review: Fast shipping and the wireless earbuds sound crisp with great battery life.",Positive,Electronics,5
+REV-002,"Synthetic test review: The coffee maker stopped heating after two weeks of normal use.",Negative,Home Appliances,1
+REV-003,"Synthetic test review: Running shoes fit as expected and look nice, nothing extraordinary.",Neutral,Footwear,3
+REV-004,"Synthetic test review: Customer support resolved my warranty claim within hours. Very impressed!",Positive,Electronics,5
+REV-005,"Synthetic test review: Packaging arrived torn and the ceramic mug inside was chipped.",Negative,Kitchen,2
+REV-006,"Synthetic test review: The laptop sleeve is decent for the price and holds my device securely.",Neutral,Accessories,3
+REV-007,"Synthetic test review: Noise cancellation on these headphones makes commuting much more peaceful.",Positive,Electronics,5
+REV-008,"Synthetic test review: Sizing chart was inaccurate and the return process took way too long.",Negative,Apparel,2
+REV-009,"Synthetic test review: Blender works fine for basic smoothies, though it is a bit loud.",Neutral,Home Appliances,3
+REV-010,"Synthetic test review: Solid build quality and very easy setup right out of the box.",Positive,Smart Home,4
+REV-011,"Synthetic test review: App keeps disconnecting from the smart bulb whenever Wi-Fi refreshes.",Negative,Smart Home,1
+REV-012,"Synthetic test review: Delivery took five days as estimated and the backpack matches the photos.",Neutral,Accessories,3
