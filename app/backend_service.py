@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import pandas as pd
 import streamlit as st
@@ -306,8 +306,14 @@ def process_uploaded_csv(
     size_bytes: int,
     column_overrides: Optional[Dict[str, Optional[str]]] = None,
     max_rows: Optional[int] = None,
+    progress_callback: Optional[Callable[[int, str], None]] = None,
 ) -> Tuple[bool, ValidationResult, Optional[Dict[str, Any]]]:
     """Validate, safely clean, and score an uploaded CSV without altering training data."""
+    def _report(pct: int, msg: str) -> None:
+        if progress_callback is not None:
+            progress_callback(pct, msg)
+
+    _report(10, "Validating columns & dataset schema... (10%)")
     total_raw_rows = len(raw_df)
     if max_rows is not None and max_rows > 0 and total_raw_rows > max_rows:
         working_df = raw_df.sample(n=int(max_rows), random_state=42).reset_index(drop=True)
@@ -327,6 +333,7 @@ def process_uploaded_csv(
     if not val_result.is_valid:
         return False, val_result, None
 
+    _report(30, f"Cleaning {len(working_df):,} reviews & normalizing text... (30%)")
     cleaned_df, clean_summary = clean_dataset(
         working_df,
         deduplicate=True,
@@ -339,6 +346,7 @@ def process_uploaded_csv(
 
     # Score sentiment using trained pipeline if available (reuse already-cleaned text).
     if SENTIMENT_PIPELINE_PATH.exists():
+        _report(55, f"Running ML sentiment predictions on {len(cleaned_df):,} reviews... (55%)")
         preds_df = predict_batch(cleaned_df["cleaned_text"], already_cleaned=True)
         for col in preds_df.columns:
             cleaned_df[col] = preds_df[col].values
@@ -359,6 +367,7 @@ def process_uploaded_csv(
     # Assign K-Means topics if topic artifacts exist.
     topics_result: Optional[Dict[str, Any]] = None
     if TOPIC_VECTORIZER_PATH.exists() and KMEANS_MODEL_PATH.exists():
+        _report(80, "Assigning K-Means topic clusters & extracting top terms... (80%)")
         try:
             topics_result = discover_topics(
                 cleaned_df,
@@ -377,6 +386,8 @@ def process_uploaded_csv(
             0,
             f"Fast Cloud Sampling active: analyzed {len(working_df):,} randomly sampled rows out of {total_raw_rows:,} total uploaded rows.",
         )
+
+    _report(95, "Finalizing active workspace dataset... (95%)")
 
     initialize_backend_state()
     st.session_state[UPLOADED_DF_KEY] = cleaned_df

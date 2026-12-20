@@ -59,15 +59,15 @@ def render_page() -> None:
                             Drag & Drop Customer Reviews CSV
                         </div>
                         <div style="font-size:0.8rem;color:var(--text-secondary);">
-                            Supported format: UTF-8 / Latin-1 CSV (.csv) • Up to 200 MB
+                            Supported format: CSV, ZIP, or GZ (.csv / .zip / .gz) • Compress large CSVs for 5× faster upload
                         </div>
                     </div>
                 </div>
                 """
             )
             uploaded_file = st.file_uploader(
-                "Choose a CSV file",
-                type=["csv"],
+                "Choose a CSV, ZIP, or GZ file",
+                type=["csv", "zip", "gz"],
                 accept_multiple_files=False,
                 label_visibility="collapsed",
                 key="csv_dataset_uploader",
@@ -78,16 +78,19 @@ def render_page() -> None:
                     uploaded_file_size = uploaded_file.size
                     upload_sig = (uploaded_file_name, uploaded_file_size)
                     if st.session_state.get("_raw_upload_sig") != upload_sig:
-                        try:
-                            parsed_df = pd.read_csv(uploaded_file, low_memory=False)
-                        except UnicodeDecodeError:
-                            uploaded_file.seek(0)
-                            parsed_df = pd.read_csv(uploaded_file, encoding="latin-1", low_memory=False)
+                        lower_name = uploaded_file_name.lower()
+                        comp = "zip" if lower_name.endswith(".zip") else ("gzip" if lower_name.endswith(".gz") else "infer")
+                        with st.spinner(f"Reading '{uploaded_file_name}' into memory..."):
+                            try:
+                                parsed_df = pd.read_csv(uploaded_file, compression=comp, low_memory=False)
+                            except UnicodeDecodeError:
+                                uploaded_file.seek(0)
+                                parsed_df = pd.read_csv(uploaded_file, compression=comp, encoding="latin-1", low_memory=False)
                         st.session_state["_raw_upload_sig"] = upload_sig
                         st.session_state["_raw_upload_df"] = parsed_df
                     uploaded_raw_df = st.session_state.get("_raw_upload_df")
                 except Exception as exc:
-                    st.error(f"Could not parse CSV file: {exc}")
+                    st.error(f"Could not parse uploaded file: {exc}")
             else:
                 st.session_state.pop("_raw_upload_sig", None)
                 st.session_state.pop("_raw_upload_df", None)
@@ -178,18 +181,27 @@ def render_page() -> None:
             icon=":material/play_arrow:",
             type="primary",
         ):
-            with st.spinner("Validating, cleaning text, predicting sentiments, and assigning topics..."):
-                ok, val_res, _ = process_uploaded_csv(
-                    uploaded_raw_df,
-                    filename=uploaded_file_name,
-                    size_bytes=uploaded_file_size,
-                    column_overrides=overrides,
-                    max_rows=max_rows_limit,
-                )
+            progress_bar = st.progress(0, text="Starting dataset processing... (0%)")
+
+            def _update_progress(pct: int, text: str) -> None:
+                progress_bar.progress(min(max(int(pct), 0), 100), text=text)
+
+            ok, val_res, _ = process_uploaded_csv(
+                uploaded_raw_df,
+                filename=uploaded_file_name,
+                size_bytes=uploaded_file_size,
+                column_overrides=overrides,
+                max_rows=max_rows_limit,
+                progress_callback=_update_progress,
+            )
             if not ok:
+                progress_bar.empty()
                 for err in val_res.errors:
                     st.error(err)
             else:
+                _update_progress(100, f"Completed! '{uploaded_file_name}' ready (100%)")
+                st.session_state.pop("_raw_upload_df", None)
+                st.session_state.pop("_raw_upload_sig", None)
                 st.session_state["_upload_flash"] = {
                     "success": f"Processed '{uploaded_file_name}' successfully! All dashboard pages now reflect your uploaded CSV.",
                     "warnings": list(val_res.warnings),

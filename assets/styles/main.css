@@ -864,6 +864,26 @@ p, .stMarkdown p {
     box-shadow: var(--shadow-sm) !important;
 }
 
+[data-testid="stFileUploader"] [role="progressbar"],
+[data-testid="stProgress"] [role="progressbar"] {
+    background-color: var(--bg-secondary) !important;
+    border-radius: 999px !important;
+    height: 8px !important;
+    overflow: hidden !important;
+}
+
+[data-testid="stFileUploader"] [role="progressbar"] > div,
+[data-testid="stProgress"] [role="progressbar"] > div {
+    background-color: var(--accent) !important;
+    border-radius: 999px !important;
+}
+
+[data-testid="stProgress"] p {
+    color: var(--text-primary) !important;
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+}
+
 [data-testid="stAlert"] {
     background-color: var(--bg-card) !important;
     border: 1px solid var(--border) !important;
