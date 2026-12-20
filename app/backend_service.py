@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import pandas as pd
@@ -26,6 +27,12 @@ from src.analytics.sentiment_analytics import (
     get_sentiment_trends,
 )
 from src.data.cleaner import clean_dataset
+from src.data.upload_security import (
+    AI_COOLDOWN_SECONDS,
+    MAX_UPLOAD_ROWS,
+    check_rate_limit,
+    redact_pii,
+)
 from src.data.validator import ValidationResult, validate_dataset
 from src.genai.insight_generator import build_evidence_bundle, generate_business_insights
 from src.sentiment.evaluate import load_evaluation_report
@@ -39,6 +46,7 @@ UPLOADED_META_KEY = "uploaded_meta"
 UPLOADED_TOPICS_KEY = "uploaded_topics"
 UPLOADED_CACHE_KEY = "uploaded_analytics_cache"
 AI_INSIGHTS_CACHE_KEY = "cached_ai_insights"
+AI_LAST_TRIGGER_KEY = "ai_last_trigger_ts"
 
 
 def has_cleaned_dataset() -> bool:
@@ -323,9 +331,10 @@ def process_uploaded_csv(
             progress_callback(pct, msg)
 
     _report(10, "Validating columns & dataset schema... (10%)")
+    effective_cap = min(int(max_rows), MAX_UPLOAD_ROWS) if (max_rows is not None and max_rows > 0) else MAX_UPLOAD_ROWS
     total_raw_rows = len(raw_df)
-    if max_rows is not None and max_rows > 0 and total_raw_rows > max_rows:
-        working_df = raw_df.sample(n=int(max_rows), random_state=42).reset_index(drop=True)
+    if total_raw_rows > effective_cap:
+        working_df = raw_df.sample(n=effective_cap, random_state=42).reset_index(drop=True)
     else:
         working_df = raw_df.copy()
 
@@ -352,6 +361,11 @@ def process_uploaded_csv(
         val_result.is_valid = False
         val_result.errors.append("No valid non-empty review records remained after cleaning.")
         return False, val_result, None
+
+    # Redact obvious emails/phone numbers in uploaded display columns before UI rendering.
+    for pii_col in ("review_text", "review_title", "review_summary"):
+        if pii_col in cleaned_df.columns:
+            cleaned_df[pii_col] = cleaned_df[pii_col].map(redact_pii)
 
     # Score sentiment using trained pipeline if available (reuse already-cleaned text).
     if SENTIMENT_PIPELINE_PATH.exists():
@@ -620,6 +634,12 @@ def get_evidence_snapshot() -> Optional[Dict[str, Any]]:
     return get_cleaned_evidence_cached()
 
 
+def can_trigger_ai_insights() -> Tuple[bool, int]:
+    """Check whether the per-session cooldown allows regenerating local FLAN-T5 insights."""
+    last_ts = st.session_state.get(AI_LAST_TRIGGER_KEY)
+    return check_rate_limit(last_ts, time.monotonic(), cooldown_seconds=AI_COOLDOWN_SECONDS)
+
+
 def get_or_generate_ai_insights(force_refresh: bool = False) -> Optional[Dict[str, Any]]:
     """Return cached local FLAN-T5 insights or generate them from active analytics evidence."""
     initialize_backend_state()
@@ -632,17 +652,23 @@ def get_or_generate_ai_insights(force_refresh: bool = False) -> Optional[Dict[st
         return cached
 
     df = get_active_reviews_df()
-    analytics = get_active_analytics_bundle()
+    sent = get_active_sentiment_bundle()
+    categories = get_active_categories_bundle()
+    evidence = get_evidence_snapshot()
     topics = get_active_topics_bundle()
-    if df is None or df.empty or not analytics:
+    if df is None or df.empty or not sent or not evidence:
         return None
 
+    st.session_state[AI_LAST_TRIGGER_KEY] = time.monotonic()
     result = generate_business_insights(
         df=df,
-        sentiment_summary=analytics["sentiment_summary"],
+        sentiment_summary=sent["sentiment_summary"],
         topics_summary=topics["topics_summary"] if topics else None,
-        keywords_dict=analytics["keywords"],
-        category_summary=analytics["categories"]["summary"] if analytics.get("categories") else None,
+        keywords_dict={
+            "positive": pd.DataFrame({"keyword": evidence.get("positive_keywords", [])}),
+            "negative": pd.DataFrame({"keyword": evidence.get("negative_keywords", [])}),
+        },
+        category_summary=categories["summary"] if categories else None,
         representative_reviews=topics.get("representative_reviews") if topics else None,
         allow_llm_download=True,
     )

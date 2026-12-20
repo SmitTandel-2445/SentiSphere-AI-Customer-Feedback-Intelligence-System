@@ -16,6 +16,7 @@ from app.backend_service import (
     process_uploaded_csv,
     restore_cleaned_dataset,
 )
+from src.data.upload_security import MAX_UPLOAD_MB, MAX_UPLOAD_ROWS, read_uploaded_table_safely
 from src.data.validator import infer_column_mapping
 from app.components import (
     card_container,
@@ -59,7 +60,7 @@ def render_page() -> None:
                             Drag & Drop Customer Reviews CSV
                         </div>
                         <div style="font-size:0.8rem;color:var(--text-secondary);">
-                            Supported format: CSV, ZIP, or GZ (.csv / .zip / .gz) • Compress large CSVs for 5× faster upload
+                            Supported: CSV, ZIP, or GZ (.csv / .zip / .gz) • Max {MAX_UPLOAD_MB} MB ({MAX_UPLOAD_ROWS:,} rows max)
                         </div>
                     </div>
                 </div>
@@ -79,22 +80,25 @@ def render_page() -> None:
                     uploaded_file_size = uploaded_file.size
                     upload_sig = (uploaded_file_name, uploaded_file_size)
                     if st.session_state.get("_raw_upload_sig") != upload_sig:
-                        lower_name = uploaded_file_name.lower()
-                        comp = "zip" if lower_name.endswith(".zip") else ("gzip" if lower_name.endswith(".gz") else "infer")
-                        with st.spinner(f"Reading '{uploaded_file_name}' into memory..."):
-                            try:
-                                parsed_df = pd.read_csv(uploaded_file, compression=comp, low_memory=False)
-                            except UnicodeDecodeError:
-                                uploaded_file.seek(0)
-                                parsed_df = pd.read_csv(uploaded_file, compression=comp, encoding="latin-1", low_memory=False)
+                        with st.spinner(f"Reading '{uploaded_file_name}' safely into memory..."):
+                            parsed_df, was_truncated = read_uploaded_table_safely(
+                                uploaded_file,
+                                filename=uploaded_file_name,
+                                size_bytes=uploaded_file_size,
+                                max_rows=MAX_UPLOAD_ROWS,
+                            )
                         st.session_state["_raw_upload_sig"] = upload_sig
                         st.session_state["_raw_upload_df"] = parsed_df
+                        st.session_state["_raw_upload_truncated"] = was_truncated
                     uploaded_raw_df = st.session_state.get("_raw_upload_df")
+                    if st.session_state.get("_raw_upload_truncated"):
+                        st.info(f"Portfolio demo safety cap: loaded the first {MAX_UPLOAD_ROWS:,} rows to keep Cloud memory fast and stable.")
                 except Exception as exc:
-                    st.error(f"Could not parse uploaded file: {exc}")
+                    st.error(f"Upload blocked or failed to parse: {exc}")
             else:
                 st.session_state.pop("_raw_upload_sig", None)
                 st.session_state.pop("_raw_upload_df", None)
+                st.session_state.pop("_raw_upload_truncated", None)
 
     with col_guide:
         with card_container("upload_guide"):
@@ -125,6 +129,7 @@ def render_page() -> None:
                 if st.button("Clear Dataset", key="upload_clear_data", icon=":material/delete_outline:", width="stretch"):
                     st.session_state.pop("_raw_upload_sig", None)
                     st.session_state.pop("_raw_upload_df", None)
+                    st.session_state.pop("_raw_upload_truncated", None)
                     clear_active_dataset()
                     st.rerun()
 

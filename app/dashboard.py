@@ -220,6 +220,7 @@ def render_overview_page() -> None:
         search_query = st.text_input(
             "Search reviews",
             placeholder="Search review text or keywords...",
+            max_chars=120,
             key="overview_search",
         )
     with f2:

@@ -7,6 +7,7 @@ import html
 import streamlit as st
 
 from app.backend_service import (
+    can_trigger_ai_insights,
     get_active_categories_bundle,
     get_active_reviews_df,
     get_active_sentiment_bundle,
@@ -148,8 +149,15 @@ def render_page() -> None:
         )
 
     ai_result = st.session_state.get("cached_ai_insights")
-    if run_ai or (ai_result is not None and ai_result.get("mode") != mode):
-        with st.spinner("Running local google/flan-t5-small inference..."):
+    if run_ai:
+        allowed, wait_secs = can_trigger_ai_insights()
+        if not allowed and ai_result is not None:
+            st.info(f"Cooldown active to keep the shared Cloud demo responsive. Try again in {wait_secs}s.")
+        else:
+            with st.spinner("Running local google/flan-t5-small inference..."):
+                ai_result = get_or_generate_ai_insights(force_refresh=True)
+    elif ai_result is not None and ai_result.get("mode") != mode:
+        with st.spinner("Updating insights for active dataset..."):
             ai_result = get_or_generate_ai_insights(force_refresh=True)
 
     if ai_result is None:

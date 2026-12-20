@@ -65,6 +65,7 @@ def render_page() -> None:
                 "Enter a customer review to analyze",
                 placeholder="e.g., Great battery life and build quality, though delivery took an extra day.",
                 height=85,
+                max_chars=2000,
                 key="live_sentiment_input",
             )
             if st.button("Predict Sentiment", key="live_sentiment_btn", icon=":material/psychology:", type="primary"):
@@ -192,7 +193,7 @@ def render_page() -> None:
 
     f1, f2, f3 = st.columns([2.2, 1.1, 1.3])
     with f1:
-        query = st.text_input("Search feedback", placeholder="Search review text...", key="sentiment_search")
+        query = st.text_input("Search feedback", placeholder="Search review text...", max_chars=120, key="sentiment_search")
     with f2:
         s_opts = ["All", "Positive", "Neutral", "Negative"]
         s_filter = st.selectbox("Sentiment", s_opts, key="sentiment_polarity_filter")
