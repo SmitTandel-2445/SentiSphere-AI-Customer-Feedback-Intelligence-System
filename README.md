@@ -1,6 +1,8 @@
-# AI Customer Feedback Intelligence System
+# SentiSphere — AI Customer Feedback Intelligence System
 
 An end-to-end customer review analytics platform combining **Data Auditing & Cleaning**, **NLP Preprocessing**, **Machine Learning Sentiment Classification**, **Unsupervised K-Means Topic Discovery**, **Statistical Keyword & Product Analytics**, and **Local Generative AI (`google/flan-t5-small`)** inside a responsive Streamlit dashboard.
+
+**Live Application:** https://sentisphere-ai-customer-feedback-intelligence-system.streamlit.app/
 
 ---
 
@@ -152,7 +154,11 @@ Implemented in `src/genai/`:
 
 ## 12. How to Run
 
-### Run the Streamlit Dashboard
+### Live Deployment
+
+Open the hosted Streamlit Community Cloud app: https://sentisphere-ai-customer-feedback-intelligence-system.streamlit.app/
+
+### Run the Streamlit Dashboard Locally
 
 ```powershell
 streamlit run app/dashboard.py
