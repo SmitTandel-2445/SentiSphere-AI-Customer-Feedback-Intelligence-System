@@ -72,6 +72,7 @@ def render_page() -> None:
                 label_visibility="collapsed",
                 key="csv_dataset_uploader",
             )
+            st.caption("During transfer, a spinner appears beside your filename until upload completes. Tip: zipping large CSVs speeds up upload ~5×.")
             if uploaded_file is not None:
                 try:
                     uploaded_file_name = uploaded_file.name
