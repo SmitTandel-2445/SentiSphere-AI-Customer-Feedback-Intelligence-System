@@ -170,7 +170,7 @@ def render_page() -> None:
         if len(uploaded_raw_df) > 25000:
             fast_sample = st.checkbox(
                 f"Fast Mode: analyze 25,000-row representative sample (recommended for {len(uploaded_raw_df):,} rows on Streamlit Cloud)",
-                value=is_using_sample_fallback(),
+                value=True,
                 key="upload_fast_sample_toggle",
             )
             if fast_sample:

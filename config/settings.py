@@ -12,6 +12,7 @@ RAW_DATA_DIR = DATA_DIR / "raw"
 PROCESSED_DATA_DIR = DATA_DIR / "processed"
 SAMPLE_DATA_PATH = DATA_DIR / "sample_reviews.csv"
 CLEANED_DATA_PATH = PROCESSED_DATA_DIR / "cleaned_reviews.csv"
+CLEANED_DATA_GZ_PATH = PROCESSED_DATA_DIR / "cleaned_reviews.csv.gz"
 AUDIT_REPORT_JSON_PATH = PROCESSED_DATA_DIR / "dataset_audit_report.json"
 AUDIT_REPORT_MD_PATH = PROCESSED_DATA_DIR / "dataset_audit_report.md"
 

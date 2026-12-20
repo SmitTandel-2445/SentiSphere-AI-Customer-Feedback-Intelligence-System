@@ -25,13 +25,14 @@ models/*.pkl
 !models/.gitkeep
 !models/*.joblib
 
-# Raw and large processed datasets (keep .gitkeep, sample_reviews.csv, and small JSON reports)
+# Raw and large uncompressed processed datasets (keep .gitkeep, sample_reviews.csv, .json reports, and compressed .csv.gz)
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*.csv
 data/processed/*.md
 !data/processed/.gitkeep
 !data/processed/*.json
+!data/processed/cleaned_reviews.csv.gz
 
 # Generated local PDF reports
 *.pdf

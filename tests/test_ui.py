@@ -96,9 +96,18 @@ def test_uploaded_csv_flexible_columns_and_override(monkeypatch) -> None:
     assert "sentiment" in st.session_state[backend_service.UPLOADED_DF_KEY].columns
     assert "date" in st.session_state[backend_service.UPLOADED_DF_KEY].columns
 
-    # Verify fallback mode when cleaned_reviews.csv is absent (Streamlit Cloud simulation)
+    # Verify compressed .csv.gz loading when cleaned_reviews.csv is absent (Streamlit Cloud setup)
     missing_cleaned = settings.PROCESSED_DATA_DIR / "__nonexistent_cleaned__.csv"
     monkeypatch.setattr(backend_service, "CLEANED_DATA_PATH", missing_cleaned)
+    assert backend_service.has_cleaned_dataset()
+    assert not backend_service.is_using_sample_fallback()
+    backend_service.load_cleaned_dataset_cached.clear()
+    gz_df = backend_service.load_cleaned_dataset_cached()
+    assert gz_df is not None and len(gz_df) > 100000
+
+    # Verify sample_reviews.csv fallback when both cleaned CSV and GZ are absent
+    missing_gz = settings.PROCESSED_DATA_DIR / "__nonexistent_cleaned__.csv.gz"
+    monkeypatch.setattr(backend_service, "CLEANED_DATA_GZ_PATH", missing_gz)
     assert backend_service.is_using_sample_fallback()
     assert backend_service.has_default_dataset()
     backend_service.load_cleaned_dataset_cached.clear()

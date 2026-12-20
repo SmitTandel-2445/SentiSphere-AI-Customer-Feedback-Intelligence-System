@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from config.settings import (
+    CLEANED_DATA_GZ_PATH,
     CLEANED_DATA_PATH,
     KMEANS_MODEL_PATH,
     SAMPLE_DATA_PATH,
@@ -40,14 +41,19 @@ UPLOADED_CACHE_KEY = "uploaded_analytics_cache"
 AI_INSIGHTS_CACHE_KEY = "cached_ai_insights"
 
 
+def has_cleaned_dataset() -> bool:
+    """Return True when either cleaned_reviews.csv or cleaned_reviews.csv.gz exists."""
+    return CLEANED_DATA_PATH.exists() or CLEANED_DATA_GZ_PATH.exists()
+
+
 def has_default_dataset() -> bool:
-    """Return True when either cleaned_reviews.csv or sample_reviews.csv exists."""
-    return CLEANED_DATA_PATH.exists() or SAMPLE_DATA_PATH.exists()
+    """Return True when cleaned dataset (.csv or .csv.gz) or sample_reviews.csv exists."""
+    return has_cleaned_dataset() or SAMPLE_DATA_PATH.exists()
 
 
 def is_using_sample_fallback() -> bool:
-    """Return True when running without cleaned_reviews.csv (e.g. cloud deployment fallback)."""
-    return (not CLEANED_DATA_PATH.exists()) and SAMPLE_DATA_PATH.exists()
+    """Return True when running without cleaned dataset (only sample_reviews.csv exists)."""
+    return (not has_cleaned_dataset()) and SAMPLE_DATA_PATH.exists()
 
 
 def initialize_backend_state() -> None:
@@ -131,12 +137,15 @@ def _compute_quality_summary(df: pd.DataFrame) -> Dict[str, Any]:
 
 @st.cache_resource(show_spinner=False)
 def load_cleaned_dataset_cached() -> Optional[pd.DataFrame]:
-    """Load cleaned_reviews.csv if present, else fall back cleanly to data/sample_reviews.csv."""
+    """Load cleaned_reviews.csv (or compressed .csv.gz for Cloud), else fall back to sample_reviews.csv."""
     if CLEANED_DATA_PATH.exists():
         try:
             return pd.read_csv(CLEANED_DATA_PATH, engine="pyarrow")
         except Exception:
             return pd.read_csv(CLEANED_DATA_PATH, low_memory=False)
+
+    if CLEANED_DATA_GZ_PATH.exists():
+        return pd.read_csv(CLEANED_DATA_GZ_PATH, compression="gzip", low_memory=False)
 
     if SAMPLE_DATA_PATH.exists():
         raw_sample = pd.read_csv(SAMPLE_DATA_PATH, low_memory=False)
