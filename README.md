@@ -22,7 +22,7 @@ An end-to-end customer review analytics platform combining **Data Auditing & Cle
 
 - **8-Page Interactive Streamlit Dashboard:**
   1. **Overview:** KPI metrics, sentiment donut & breakdown charts, K-Means topic distribution, searchable/filterable reviews explorer, and statistical evidence preview.
-  2. **Upload Dataset:** Drag-and-drop CSV upload with automatic schema mapping, validation errors/warnings, safe in-memory cleaning, batch ML sentiment scoring, and K-Means topic assignment.
+  2. **Upload Dataset:** Drag-and-drop `.csv`, `.zip`, or `.gz` upload (`50 MB` / `100,000`-row cap) with automatic schema mapping, optional `25,000`-row Fast Mode sampling, `0%–100%` processing progress bar, validation errors/warnings, safe in-memory cleaning, batch ML sentiment scoring, and K-Means topic assignment.
   3. **Sentiment Analysis:** Live single-review sentiment predictor with class probabilities, dataset polarity breakdown, valid-date-only time trends, product/category breakdown, and review-level prediction table.
   4. **Topic Discovery:** K-Means cluster distribution, cosine silhouette score, top centroid keywords, sentiment split per topic, and closest cosine-similarity representative reviews.
   5. **Keyword Analysis:** Overall, Positive, Negative, and Neutral horizontal keyword frequency charts, keyword search, and product/category feedback highlights.
@@ -42,7 +42,7 @@ An end-to-end customer review analytics platform combining **Data Auditing & Cle
 The codebase strictly separates frontend presentation (`app/`), configuration (`config/`), and ML/NLP/GenAI pipelines (`src/`):
 
 - `app/backend_service.py`: Cached Streamlit service bridge connecting `src/` modules to the UI without retraining on reruns.
-- `src/data/`: Raw CSV discovery (`loader.py`), schema validation (`validator.py`), quality auditing (`audit_dataset.py`), and cleaning (`cleaner.py`).
+- `src/data/`: Raw CSV discovery (`loader.py`), schema validation (`validator.py`), upload/PII/rate-limit safeguards (`upload_security.py`), quality auditing (`audit_dataset.py`), and cleaning (`cleaner.py`).
 - `src/preprocessing/`: Negation-preserving text normalization & stopword filtering (`text_preprocessor.py`).
 - `src/sentiment/`: Picklable sklearn pipeline (`model.py`), leak-free training (`train.py`), evaluation reporting (`evaluate.py`), and cached inference (`predict.py`).
 - `src/topics/`: TF-IDF + K-Means training & silhouette selection (`clustering.py`) and cluster analysis (`topic_analyzer.py`).
@@ -54,7 +54,7 @@ The codebase strictly separates frontend presentation (`app/`), configuration (`
 ## 4. Technology Stack
 
 - **Frontend & Visualization:** Streamlit (`st.navigation` / `st.Page`), Plotly, custom CSS (`assets/styles/main.css`), local Lucide SVGs, Google Fonts
-- **Data Processing:** Pandas, NumPy
+- **Data & IO:** Pandas, NumPy, PyArrow
 - **Machine Learning & NLP:** Scikit-learn (`TfidfVectorizer`, `LogisticRegression`, `KMeans`, `silhouette_score`), NLTK (`stopwords`), Joblib
 - **Local Generative AI:** Hugging Face `transformers`, CPU `torch`, `sentencepiece`, `accelerate` (`google/flan-t5-small`)
 - **Testing & Configuration:** Pytest, `pathlib`
@@ -76,7 +76,7 @@ The codebase strictly separates frontend presentation (`app/`), configuration (`
 
 Implemented in `src/data/cleaner.py` and `src/preprocessing/text_preprocessor.py`:
 
-- Raw CSV is never modified; cleaned output is saved to `data/processed/cleaned_reviews.csv`.
+- Raw CSV is never modified; cleaned output is saved to `data/processed/cleaned_reviews.csv` (and tracked as compressed `data/processed/cleaned_reviews.csv.gz`, `5.72 MB`, for fast Streamlit Cloud deployment).
 - **Cleaning Summary:** `205,052` raw records → `168,961` cleaned records (`82.4%` retained; `3` corrupted rating rows, `2` empty review rows, `36,082` duplicate rows, and `4` empty-after-preprocessing rows removed).
 - **Cleaned Sentiment Distribution:** `Positive`: `133,291` (`78.89%`), `Negative`: `26,252` (`15.54%`), `Neutral`: `9,418` (`5.57%`).
 - **Negation-Preserving NLP Pipeline:** Strips URLs/HTML/noise, expands contractions (`don't` → `do not`, `can't` → `can not`), preserves original `review_text` for display, and generates `cleaned_text` using NLTK English stopwords while explicitly keeping negations and contrast words (`not`, `never`, `no`, `nor`, `neither`, `but`, `however`, `without`, etc.).
@@ -136,7 +136,17 @@ Implemented in `src/genai/`:
 
 ---
 
-## 11. Installation
+## 11. Security & Public Demo Safeguards
+
+Implemented in `.streamlit/config.toml`, `src/data/upload_security.py`, and the Streamlit pages:
+
+- **Server & Upload Protections:** `.streamlit/config.toml` sets `maxUploadSize = 50` (MB) and `enableXsrfProtection = true`. [`read_uploaded_table_safely`](src/data/upload_security.py) enforces the `50 MB` upload cap, validates `.zip` entries require a `.csv` member, stream-caps `.zip`/`.gz` decompression at `100 MB` to prevent zip/gzip bombs, and caps parsed rows at `100,000` (`Fast Mode` samples `25,000` rows by default for responsive Cloud execution).
+- **XSS, Input & PII Safeguards:** Custom UI cards, badges, and tables escape dynamic content with `html.escape(...)`; search and single-review predictor inputs enforce `max_chars` limits (`120` and `2,000`); and `redact_pii()` masks email addresses and phone-like sequences in uploaded display reviews.
+- **Session Isolation & Rate Limiting:** Uploaded datasets stay strictly in per-user `st.session_state` memory without touching disk, and forced regeneration of local `google/flan-t5-small` insights on `Business Insights` is protected by a **15-second** per-session cooldown (`check_rate_limit`).
+
+---
+
+## 12. Installation
 
 1. Activate the existing Python virtual environment:
 
@@ -152,7 +162,7 @@ Implemented in `src/genai/`:
 
 ---
 
-## 12. How to Run
+## 13. How to Run
 
 ### Live Deployment
 
@@ -173,7 +183,7 @@ python -m src.sentiment.train
 python -m src.topics.clustering
 ```
 
-### Run Automated Tests
+### Run Automated Tests (`21 tests`)
 
 ```powershell
 pytest -v
@@ -181,10 +191,12 @@ pytest -v
 
 ---
 
-## 13. Folder Structure
+## 14. Folder Structure
 
 ```text
 AI-Customer-Feedback-Intelligence/
+├── .streamlit/
+│   └── config.toml
 ├── app/
 │   ├── backend_service.py
 │   ├── charts.py
@@ -208,6 +220,9 @@ AI-Customer-Feedback-Intelligence/
 ├── data/
 │   ├── raw/
 │   ├── processed/
+│   │   ├── cleaned_reviews.csv.gz
+│   │   ├── sentiment_evaluation_report.json
+│   │   └── topic_metadata.json
 │   └── sample_reviews.csv
 ├── models/
 ├── notebooks/
@@ -216,6 +231,11 @@ AI-Customer-Feedback-Intelligence/
 ├── src/
 │   ├── analytics/
 │   ├── data/
+│   │   ├── audit_dataset.py
+│   │   ├── cleaner.py
+│   │   ├── loader.py
+│   │   ├── upload_security.py
+│   │   └── validator.py
 │   ├── genai/
 │   ├── preprocessing/
 │   ├── sentiment/
@@ -223,6 +243,7 @@ AI-Customer-Feedback-Intelligence/
 ├── tests/
 │   ├── test_dataset.py
 │   ├── test_llm.py
+│   ├── test_security.py
 │   ├── test_sentiment_model.py
 │   ├── test_topics.py
 │   └── test_ui.py
@@ -233,7 +254,7 @@ AI-Customer-Feedback-Intelligence/
 
 ---
 
-## 14. Limitations & Future Improvements
+## 15. Limitations & Future Improvements
 
 - **Neutral Class Recall (`0.4087`):** The `Neutral` class is a `5.57%` minority derived from VADER-style source labels and overlaps lexically with mild `Positive`/`Negative` reviews.
 - **No Explicit Category or Timestamp Columns in Raw CSV:** `Dataset-SA.csv` provides `product_name` (`958` products) without `product_category` or `date`, so category analytics group by `product_name` and time-series trends appear only when an uploaded CSV includes valid timestamps.
