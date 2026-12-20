@@ -1,6 +1,6 @@
 # AI Customer Feedback Intelligence System
 
-An end-to-end customer review analytics platform combining **Data Auditing & Cleaning**, **NLP Preprocessing**, **Machine Learning Sentiment Classification**, **Unsupervised K-Means Topic Discovery**, **Statistical Keyword & Product Analytics**, and **Local Generative AI (`google/flan-t5-small`)** inside a responsive Dark/Light-mode Streamlit dashboard.
+An end-to-end customer review analytics platform combining **Data Auditing & Cleaning**, **NLP Preprocessing**, **Machine Learning Sentiment Classification**, **Unsupervised K-Means Topic Discovery**, **Statistical Keyword & Product Analytics**, and **Local Generative AI (`google/flan-t5-small`)** inside a responsive Streamlit dashboard.
 
 ---
 
@@ -27,7 +27,11 @@ An end-to-end customer review analytics platform combining **Data Auditing & Cle
   6. **Business Insights:** Clearly separates deterministic **Observed Statistical Findings** from on-demand **Local `google/flan-t5-small`** executive summaries, complaint/strength syntheses, recommendations, and topic findings.
   7. **Model Performance:** Real unseen test-set evaluation metrics, confusion matrix heatmap, per-class classification report, and training hyperparameters.
   8. **About Project:** Platform introduction, animated hero SVG (`assets/icons/about.svg`), capabilities, end-to-end pipeline diagram, and purpose.
-- **UI Design System:** Sticky top header with leftmost slide-in/out Menu toggle, custom SVG brand logo, Dark/Light mode persisted across pages, local Lucide SVG icons, and `Instrument Serif` / `Alfa Slab One` / `Inter` typography.
+- **SentiSphere UI Design System & Experience:**
+  - **Sticky Header & Collapsible Navigation:** Anchored top bar housing a leftmost slide-in/out **Menu** toggle (`st.navigation` sidebar), the custom **SentiSphere** geometric SVG brand logo (`assets/logo/feedback_intelligence_logo.svg`, also configured as the browser favicon), a one-click Dark/Light theme switcher, and a sidebar **Workspace Status** panel.
+  - **Dual-Theme SaaS Palette:** Centralized CSS-variable theme engine (`app/theme.py`, `assets/styles/main.css`) delivering persisted **Dark Mode** (deep `#111315` canvas, `#171A1D` navigation surface, `#1C2024` elevated cards, `#30363B` borders) and high-contrast **Light Mode** (`#EDF1F6` slate canvas, `#FFFFFF` cards, `#CBD5E1` borders) synchronized across all widgets and Plotly charts.
+  - **Editorial Typography & Local Iconography:** Hierarchical Google Fonts pairing `Alfa Slab One` (brand display), `Instrument Serif` (page headings and KPI values), and `Inter` (body copy, filters, and data tables), complemented by locally rendered outline Lucide SVG icons (`assets/icons/`).
+  - **Motion & Responsive Components:** Smooth slide-from-left page-load transitions across multipage routes (`prefers-reduced-motion` aware), a floating animated hero illustration (`assets/icons/about.svg`) on `Overview` and `About Project`, reusable card/badge/table/empty-state components (`app/components.py`), and responsive layout breakpoints without horizontal overflow.
 
 ---
 
