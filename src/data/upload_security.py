@@ -10,10 +10,10 @@ from typing import BinaryIO, Optional, Tuple
 
 import pandas as pd
 
-MAX_UPLOAD_MB = 25
+MAX_UPLOAD_MB = 50
 MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
-MAX_DECOMPRESSED_BYTES = 50 * 1024 * 1024
-MAX_UPLOAD_ROWS = 50_000
+MAX_DECOMPRESSED_BYTES = 100 * 1024 * 1024
+MAX_UPLOAD_ROWS = 100_000
 AI_COOLDOWN_SECONDS = 15
 
 _EMAIL_PII_RE = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]{2,}\b")
