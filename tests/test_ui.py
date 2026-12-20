@@ -60,3 +60,49 @@ def test_dashboard_themes_empty_states_and_all_pages() -> None:
     # Page 8: About Project
     at.switch_page("pages/07_About_Project.py").run()
     assert not at.exception and at.session_state["app_theme"] == "light"
+
+
+def test_uploaded_csv_flexible_columns_and_override(monkeypatch) -> None:
+    import pandas as pd
+    import streamlit as st
+    from app import backend_service
+    from config import settings
+
+    sample_upload = pd.DataFrame(
+        {
+            "Review Text": [
+                "Great quality product, works very well!",
+                "Bad battery, not worth the money at all.",
+                "Okay item, average delivery experience.",
+            ],
+            "Department Name": ["Electronics", "Electronics", "Accessories"],
+            "Rating": [4.5, 1, None],
+            "date": ["2026-01-01", "2026-01-02", "2026-01-03"],
+        }
+    )
+    ok, val_res, summary = backend_service.process_uploaded_csv(
+        sample_upload,
+        filename="custom_reviews.csv",
+        size_bytes=512,
+        column_overrides={
+            "review_text": "Review Text",
+            "product_category": "Department Name",
+            "rating": "Rating",
+            "sentiment": None,
+        },
+    )
+    assert ok, f"Upload failed: {val_res.errors}"
+    assert len(st.session_state[backend_service.UPLOADED_DF_KEY]) == 3
+    assert "sentiment" in st.session_state[backend_service.UPLOADED_DF_KEY].columns
+    assert "date" in st.session_state[backend_service.UPLOADED_DF_KEY].columns
+
+    # Verify fallback mode when cleaned_reviews.csv is absent (Streamlit Cloud simulation)
+    missing_cleaned = settings.PROCESSED_DATA_DIR / "__nonexistent_cleaned__.csv"
+    monkeypatch.setattr(backend_service, "CLEANED_DATA_PATH", missing_cleaned)
+    assert backend_service.is_using_sample_fallback()
+    assert backend_service.has_default_dataset()
+    backend_service.load_cleaned_dataset_cached.clear()
+    fallback_df = backend_service.load_cleaned_dataset_cached()
+    assert fallback_df is not None and len(fallback_df) >= 10
+    backend_service.load_cleaned_dataset_cached.clear()
+    st.session_state.clear()

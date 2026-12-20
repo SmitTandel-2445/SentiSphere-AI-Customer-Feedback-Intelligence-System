@@ -84,10 +84,7 @@ def get_stopwords() -> Set[str]:
         try:
             base_words = set(stopwords.words("english"))
         except LookupError:
-            import nltk
-
-            nltk.download("stopwords", quiet=True)
-            base_words = set(stopwords.words("english"))
+            base_words = set(_FALLBACK_STOPWORDS)
     except Exception:
         base_words = set(_FALLBACK_STOPWORDS)
 

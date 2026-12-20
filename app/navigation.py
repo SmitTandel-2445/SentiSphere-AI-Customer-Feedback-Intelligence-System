@@ -8,7 +8,12 @@ from typing import Callable, Dict, List
 
 import streamlit as st
 
-from app.backend_service import get_dataset_mode, get_dataset_status, restore_cleaned_dataset
+from app.backend_service import (
+    get_dataset_mode,
+    get_dataset_status,
+    is_using_sample_fallback,
+    restore_cleaned_dataset,
+)
 from app.components import render_brand_header, render_html_block, render_icon, render_status_badge
 from app.theme import get_theme, toggle_theme
 from config.settings import BASE_DIR
@@ -93,8 +98,9 @@ def render_sidebar_chrome() -> None:
         )
 
         if get_dataset_mode() != "cleaned":
+            btn_text = "Load Sample Dataset" if is_using_sample_fallback() else "Load Cleaned Dataset"
             if st.button(
-                "Load Cleaned Dataset",
+                btn_text,
                 key="sidebar_load_cleaned_btn",
                 icon=":material/restart_alt:",
                 width="stretch",

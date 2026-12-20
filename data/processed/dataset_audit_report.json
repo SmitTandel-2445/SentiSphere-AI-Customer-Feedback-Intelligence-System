@@ -1,0 +1,353 @@
+{
+  "metadata": {
+    "file_path": "D:\\AI-Customer-Feedback-Intelligence\\data\\raw\\Dataset-SA.csv\\Dataset-SA.csv",
+    "file_name": "Dataset-SA.csv",
+    "file_size_bytes": 33357584,
+    "file_size_mb": 31.81,
+    "encoding": "utf-8",
+    "rows": 205052,
+    "columns": 6
+  },
+  "column_mapping": {
+    "product_name": "product_name",
+    "product_price": "product_price",
+    "rating": "Rate",
+    "review_title": "Review",
+    "review_text_or_summary": "Summary",
+    "sentiment": "Sentiment",
+    "product_category": null
+  },
+  "missing_values": {
+    "product_name": {
+      "dtype": "str",
+      "null_count": 0,
+      "blank_only_count": 0,
+      "total_missing_or_blank": 0,
+      "missing_pct": 0.0
+    },
+    "product_price": {
+      "dtype": "str",
+      "null_count": 0,
+      "blank_only_count": 0,
+      "total_missing_or_blank": 0,
+      "missing_pct": 0.0
+    },
+    "Rate": {
+      "dtype": "str",
+      "null_count": 0,
+      "blank_only_count": 0,
+      "total_missing_or_blank": 0,
+      "missing_pct": 0.0
+    },
+    "Review": {
+      "dtype": "str",
+      "null_count": 24664,
+      "blank_only_count": 0,
+      "total_missing_or_blank": 24664,
+      "missing_pct": 12.028
+    },
+    "Summary": {
+      "dtype": "str",
+      "null_count": 11,
+      "blank_only_count": 0,
+      "total_missing_or_blank": 11,
+      "missing_pct": 0.005
+    },
+    "Sentiment": {
+      "dtype": "str",
+      "null_count": 0,
+      "blank_only_count": 0,
+      "total_missing_or_blank": 0,
+      "missing_pct": 0.0
+    }
+  },
+  "duplicates": {
+    "exact_full_row_duplicates": 34375,
+    "content_duplicates_product_review_summary": 37811,
+    "text_only_duplicates_review_summary": 94294,
+    "both_review_and_summary_empty": 2,
+    "product_name_question_mark_artifacts": 50424
+  },
+  "rating_distribution": {
+    "valid_rating_counts": {
+      "1": 21300,
+      "2": 6491,
+      "3": 16599,
+      "4": 41894,
+      "5": 118765
+    },
+    "invalid_or_non_standard_count": 3,
+    "invalid_value_examples": {
+      "Pigeon Favourite Electric Kettle??????(1.5 L, Silver, Black)": 1,
+      "Bajaj DX 2 L/W Dry Iron": 1,
+      "Nova Plus Amaze NI 10 1100 W Dry Iron?ÃÂ¿?ÃÂ¿(Grey & Turquoise)": 1
+    },
+    "null_rating_count": 0
+  },
+  "price_audit": {
+    "numeric_count": 205049,
+    "non_numeric_count": 3,
+    "non_numeric_examples": {
+      "pigeon favourite electric kettle15 l silver black": 1,
+      "Bajaj DX 2 LW Dry Iron": 1,
+      "Nova Plus Amaze NI 10 1100 W Dry IronGrey  Turquoise": 1
+    }
+  },
+  "sentiment_distribution": {
+    "raw_value_counts": {
+      "positive": 166581,
+      "negative": 28232,
+      "neutral": 10239
+    },
+    "normalized_counts": {
+      "positive": 166581,
+      "negative": 28232,
+      "neutral": 10239
+    }
+  },
+  "product_coverage": {
+    "has_explicit_category_column": false,
+    "unique_product_names": 958,
+    "top_10_products": {
+      "cello Pack of 18 Opalware Cello Dazzle Lush Fiesta Opalware Dinner Set, 18 Pieces Dinner SetÃÂ ÃÂ (White, Microwave Safe)": 6005,
+      "Lakm?? Eyeconic Kajal Twin Pack??????????(Deep Black, 0.7 g)": 5000,
+      "Mi 5A 80 cm (32 inch) HD Ready LED Smart Android TV with Dolby Audio (2022 Model)": 2205,
+      "cello Pack of 18 Opalware Cello Dazzle Lush Fiesta Opalware Dinner Set 18 Pieces Dinner SetWhite Microwave Safe": 2095,
+      "Home Sizzler 153 cm 502 ft Polyester Room Darkening Window Curtain Pack Of 2Floral Brown": 2012,
+      "Mi 3i 10000 mAh Power Bank (Fast Charging, 18W)ÐÒ?ÐÓ®ÐÂ ÐÒ?ÐÓ®ÐÂ (Blue, Lithium Polymer)": 2006,
+      "Singer FM 1409 Electric Sewing MachineÐÒ?ÐÓ®ÐÂ ÐÒ?ÐÓ®ÐÂ ( Built-in Stitches 9)": 2003,
+      "Men Cargos": 2000,
+      "Lakm?? Eyeconic Kajal Twin Pack??????(Deep Black, 0.7 g)": 1999,
+      "HAIR & CARE Triple Blend Damage Repair Non-Sticky Hair Oil with Aloe Vera, For Dry, Rough, & Frizzy Hair, Hair OilÐÓ®ÐÂ ÐÓ®ÐÂ (400 ml)": 1999
+    }
+  },
+  "text_length_stats": {
+    "review_title": {
+      "non_empty_count": 180388,
+      "char_min": 2,
+      "char_median": 12.0,
+      "char_mean": 12.62,
+      "char_p95": 21.0,
+      "char_max": 140,
+      "word_min": 1,
+      "word_median": 2.0,
+      "word_mean": 1.9,
+      "word_p95": 4.0,
+      "word_max": 22
+    },
+    "summary_body": {
+      "non_empty_count": 205041,
+      "char_min": 1,
+      "char_median": 17.0,
+      "char_mean": 42.23,
+      "char_p95": 176.0,
+      "char_max": 497,
+      "word_min": 1,
+      "word_median": 3.0,
+      "word_mean": 7.76,
+      "word_p95": 32.0,
+      "word_max": 108
+    }
+  },
+  "rating_vs_sentiment": {
+    "valid_rate_and_sentiment_rows": 205049,
+    "crosstab_rate_by_sentiment": {
+      "1": {
+        "negative": 18793,
+        "neutral": 1233,
+        "positive": 1274
+      },
+      "2": {
+        "negative": 4707,
+        "neutral": 1050,
+        "positive": 734
+      },
+      "3": {
+        "negative": 3023,
+        "neutral": 3660,
+        "positive": 9916
+      },
+      "4": {
+        "negative": 882,
+        "neutral": 1982,
+        "positive": 39030
+      },
+      "5": {
+        "negative": 826,
+        "neutral": 2314,
+        "positive": 115625
+      }
+    },
+    "low_rating_1_2_labeled_positive": 2008,
+    "high_rating_4_5_labeled_negative": 1708,
+    "rating_3_total": 16599,
+    "low_rating_positive_samples": [
+      {
+        "Rate": "1",
+        "Review": "pretty good",
+        "Summary": "very good",
+        "Sentiment": "positive"
+      },
+      {
+        "Rate": "1",
+        "Review": "don't waste your money",
+        "Summary": "wheel is not free its not running so freely",
+        "Sentiment": "positive"
+      },
+      {
+        "Rate": "1",
+        "Review": "absolute rubbish!",
+        "Summary": "good",
+        "Sentiment": "positive"
+      },
+      {
+        "Rate": "2",
+        "Review": "not good",
+        "Summary": "ok product in but not very good poor quality",
+        "Sentiment": "positive"
+      },
+      {
+        "Rate": "1",
+        "Review": "unsatisfactory",
+        "Summary": "the product and concept is good however the results are not reliable at alli tested this and it gave negative report for all of us however since the symptoms didnt subsidise we went to do a rt pcr test a day later and all of us came out to be positive with a high ct value",
+        "Sentiment": "positive"
+      },
+      {
+        "Rate": "2",
+        "Review": "",
+        "Summary": "very nice",
+        "Sentiment": "positive"
+      }
+    ],
+    "high_rating_negative_samples": [
+      {
+        "Rate": "4",
+        "Review": "good choice",
+        "Summary": "good product but no keyboard backlight",
+        "Sentiment": "negative"
+      },
+      {
+        "Rate": "5",
+        "Review": "must buy!",
+        "Summary": "everything is good but inverter heat little bit more because of sine wave inverter that is negative impact for inverter life time",
+        "Sentiment": "negative"
+      },
+      {
+        "Rate": "5",
+        "Review": "brilliant",
+        "Summary": "not working",
+        "Sentiment": "negative"
+      },
+      {
+        "Rate": "5",
+        "Review": "must buy!",
+        "Summary": "fast delivery by flipkart but takes 9 days to installation",
+        "Sentiment": "negative"
+      },
+      {
+        "Rate": "4",
+        "Review": "",
+        "Summary": "thin in size not satisfied sorry",
+        "Sentiment": "negative"
+      },
+      {
+        "Rate": "4",
+        "Review": "pretty good",
+        "Summary": "very light wait",
+        "Sentiment": "negative"
+      }
+    ]
+  },
+  "random_samples": [
+    {
+      "product_name": "BAJAJ 17 L Solo Microwave Oven1701MT White",
+      "Rate": "1",
+      "Review": "worst experience ever!",
+      "Summary": "not working properly",
+      "Sentiment": "neutral"
+    },
+    {
+      "product_name": "ScotchBrite Sponge WipeLarge Pack of 3",
+      "Rate": "5",
+      "Review": "just wow!",
+      "Summary": "very good",
+      "Sentiment": "positive"
+    },
+    {
+      "product_name": "limraz furniture Engineered Wood Computer DeskStraight Finish Color  brown Preassembled",
+      "Rate": "5",
+      "Review": "classy product",
+      "Summary": "it is perfect if you want to work on the computer write something or eat the size is super perfect well calculated and well researched the table occupies very less space and can be shifted anywhere the packing was good i love it i am 61 ft the amount of the leg space is great the height of the desk is also perfect i am using a laptop with an external fullsize keyboard and the mouse and after all this there is still a good amount of space left on the right and left plus 10 to",
+      "Sentiment": "positive"
+    },
+    {
+      "product_name": "Lakm?? Eyeconic Kajal Twin Pack??????(Deep Black, 0.7 g)",
+      "Rate": "5",
+      "Review": "simply awesome",
+      "Summary": "thanks flipkart",
+      "Sentiment": "positive"
+    },
+    {
+      "product_name": "KENT Aura Portable Room Air PurifierPink",
+      "Rate": "5",
+      "Review": "simply awesome",
+      "Summary": "thanks product looks good not sure if any installation service will be provided utomatically or i have to register for this anywhere",
+      "Sentiment": "positive"
+    },
+    {
+      "product_name": "WD Elements 2 TB Wired External Hard Disk Drive (HDD)??????????(Black)",
+      "Rate": "5",
+      "Review": "just wow!",
+      "Summary": "super product early delivery worth for 15 tb light weight easy to handle fast data transfer rate recommending 15 tb for this price",
+      "Sentiment": "positive"
+    },
+    {
+      "product_name": "Top - Pyjama Set Thermal For Boys & Girls??????(Multicolor, Pack of 3)",
+      "Rate": "5",
+      "Review": "",
+      "Summary": "good quality at very reasonable price",
+      "Sentiment": "positive"
+    },
+    {
+      "product_name": "cello Pack of 18 Opalware Cello Dazzle Lush Fiesta Opalware Dinner Set, 18 Pieces Dinner SetÃÂ ÃÂ (White, Microwave Safe)",
+      "Rate": "4",
+      "Review": "value-for-money",
+      "Summary": "great product thank you",
+      "Sentiment": "positive"
+    },
+    {
+      "product_name": "AGARO Regal Hand-held Vacuum CleanerÐÒ?ÐÓ®ÐÂ ÐÒ?ÐÓ®ÐÂ (Black)",
+      "Rate": "4",
+      "Review": "really nice",
+      "Summary": "value for money",
+      "Sentiment": "positive"
+    },
+    {
+      "product_name": "Pureit Advanced Plus RO? 7 L RO  MF Water PurifierÐÒ?ÐÓ®ÐÂ ÐÒ?ÐÓ®ÐÂ (Black)",
+      "Rate": "4",
+      "Review": "good choice",
+      "Summary": "best in market",
+      "Sentiment": "positive"
+    }
+  ],
+  "identified_issues": [
+    "Found 34,375 exact duplicate rows across all 6 columns.",
+    "Found 37,811 duplicate (product_name, Review, Summary) records.",
+    "'Summary' has 11 missing/blank values.",
+    "'Review' has 24,664 missing/blank values.",
+    "'Rate' contains 3 non-1..5 / corrupted entries (examples: ['Pigeon Favourite Electric Kettle??????(1.5 L, Silver, Black)', 'Bajaj DX 2 L/W Dry Iron', 'Nova Plus Amaze NI 10 1100 W Dry Iron?Ã\\x83Â¿?Ã\\x83Â¿(Grey & Turquoise)']).",
+    "'product_price' contains 3 non-numeric entries (examples: ['pigeon favourite electric kettle15 l silver black', 'Bajaj DX 2 LW Dry Iron', 'Nova Plus Amaze NI 10 1100 W Dry IronGrey  Turquoise']).",
+    "No explicit 'product_category' column exists; only 'product_name' is present (958 unique products). Category analytics should derive or group cleanly from product_name or optional uploaded categories.",
+    "50,424 rows contain '???' replacement characters inside 'product_name'.",
+    "Rating-vs-sentiment contradictions exist: 2,008 low-rating (1-2) rows labeled 'positive' and 1,708 high-rating (4-5) rows labeled 'negative' — consistent with automated VADER scoring on Summary/Review."
+  ],
+  "recommended_cleaning_strategy": [
+    "Preserve the raw CSV untouched; write all cleaned outputs to data/processed/cleaned_reviews.csv.",
+    "Normalize internal column names (product_name, product_price, rating, review_title, review_text, sentiment).",
+    "Remove rows with corrupted/shifted header-like Rate or Sentiment values, and coerce valid ratings (1-5) and prices cleanly.",
+    "Combine or fall back cleanly between 'Summary' (primary detailed text) and 'Review' (short headline) when Summary is missing; drop only records where both are empty.",
+    "Deduplicate exact and near-identical (product_name, Review, Summary) records rather than dropping all identical short phrases like 'good' across different products — or document the exact deduplication key transparently.",
+    "Normalize Sentiment labels to Positive / Negative / Neutral; investigate rating-vs-sentiment mismatches without blindly discarding valid nuanced reviews (e.g., '3-star good quality but decent air').",
+    "Preserve negation tokens ('not', 'no', 'never', 'don't') during NLP preprocessing for Milestone 2/3."
+  ]
+}

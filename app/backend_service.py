@@ -10,6 +10,7 @@ import streamlit as st
 from config.settings import (
     CLEANED_DATA_PATH,
     KMEANS_MODEL_PATH,
+    SAMPLE_DATA_PATH,
     SENTIMENT_EVAL_REPORT_PATH,
     SENTIMENT_PIPELINE_PATH,
     TOPIC_METADATA_PATH,
@@ -39,10 +40,20 @@ UPLOADED_CACHE_KEY = "uploaded_analytics_cache"
 AI_INSIGHTS_CACHE_KEY = "cached_ai_insights"
 
 
+def has_default_dataset() -> bool:
+    """Return True when either cleaned_reviews.csv or sample_reviews.csv exists."""
+    return CLEANED_DATA_PATH.exists() or SAMPLE_DATA_PATH.exists()
+
+
+def is_using_sample_fallback() -> bool:
+    """Return True when running without cleaned_reviews.csv (e.g. cloud deployment fallback)."""
+    return (not CLEANED_DATA_PATH.exists()) and SAMPLE_DATA_PATH.exists()
+
+
 def initialize_backend_state() -> None:
     """Initialize dataset mode and uploaded-data session keys."""
     if DATASET_MODE_KEY not in st.session_state:
-        st.session_state[DATASET_MODE_KEY] = "cleaned" if CLEANED_DATA_PATH.exists() else "empty"
+        st.session_state[DATASET_MODE_KEY] = "cleaned" if has_default_dataset() else "empty"
     if UPLOADED_DF_KEY not in st.session_state:
         st.session_state[UPLOADED_DF_KEY] = None
     if UPLOADED_META_KEY not in st.session_state:
@@ -73,10 +84,10 @@ def clear_active_dataset() -> None:
 
 
 def restore_cleaned_dataset() -> None:
-    """Switch active dataset mode back to the cleaned training/analytics dataset."""
+    """Switch active dataset mode back to cleaned_reviews.csv or sample_reviews.csv fallback."""
     initialize_backend_state()
     st.session_state[AI_INSIGHTS_CACHE_KEY] = None
-    st.session_state[DATASET_MODE_KEY] = "cleaned" if CLEANED_DATA_PATH.exists() else "empty"
+    st.session_state[DATASET_MODE_KEY] = "cleaned" if has_default_dataset() else "empty"
 
 
 def _compute_filter_options(df: pd.DataFrame) -> Dict[str, Any]:
@@ -120,13 +131,27 @@ def _compute_quality_summary(df: pd.DataFrame) -> Dict[str, Any]:
 
 @st.cache_resource(show_spinner=False)
 def load_cleaned_dataset_cached() -> Optional[pd.DataFrame]:
-    """Load data/processed/cleaned_reviews.csv once as a shared read-only DataFrame."""
-    if not CLEANED_DATA_PATH.exists():
-        return None
-    try:
-        return pd.read_csv(CLEANED_DATA_PATH, engine="pyarrow")
-    except Exception:
-        return pd.read_csv(CLEANED_DATA_PATH, low_memory=False)
+    """Load cleaned_reviews.csv if present, else fall back cleanly to data/sample_reviews.csv."""
+    if CLEANED_DATA_PATH.exists():
+        try:
+            return pd.read_csv(CLEANED_DATA_PATH, engine="pyarrow")
+        except Exception:
+            return pd.read_csv(CLEANED_DATA_PATH, low_memory=False)
+
+    if SAMPLE_DATA_PATH.exists():
+        raw_sample = pd.read_csv(SAMPLE_DATA_PATH, low_memory=False)
+        cleaned_sample, _ = clean_dataset(
+            raw_sample,
+            deduplicate=False,
+            strict_optional_fields=False,
+        )
+        if SENTIMENT_PIPELINE_PATH.exists() and not cleaned_sample.empty:
+            preds_df = predict_batch(cleaned_sample["review_text"])
+            for col in preds_df.columns:
+                cleaned_sample[col] = preds_df[col].values
+        return cleaned_sample
+
+    return None
 
 
 @st.cache_data(show_spinner=False)
@@ -146,11 +171,12 @@ def get_cleaned_sentiment_summary_bundle() -> Optional[Dict[str, Any]]:
 
 @st.cache_data(show_spinner=False)
 def get_cleaned_sentiment_keywords_cached() -> Optional[Dict[str, pd.DataFrame]]:
-    """Compute and cache overall and per-polarity keywords for the cleaned dataset."""
+    """Compute and cache overall and per-polarity keywords for the cleaned or fallback dataset."""
     df = load_cleaned_dataset_cached()
     if df is None or df.empty:
         return None
-    return extract_sentiment_keywords(df, top_n=12, min_df=20)
+    min_df_val = 2 if is_using_sample_fallback() else 20
+    return extract_sentiment_keywords(df, top_n=12, min_df=min_df_val)
 
 
 @st.cache_data(show_spinner=False)
@@ -258,7 +284,9 @@ def get_dataset_status() -> Tuple[str, str]:
         return (f"Uploaded: {fname} ({rows:,} rows)", "positive")
     df = load_cleaned_dataset_cached()
     if df is None:
-        return ("Cleaned Dataset Missing", "negative")
+        return ("No Default Dataset", "negative")
+    if is_using_sample_fallback():
+        return (f"Sample Demo ({len(df):,} reviews)", "neutral")
     return (f"Flipkart Cleaned ({len(df):,} reviews)", "accent")
 
 
@@ -281,20 +309,24 @@ def process_uploaded_csv(
     """Validate, safely clean, and score an uploaded CSV without altering training data."""
     working_df = raw_df.copy()
 
-    # Apply optional user column mapping overrides cleanly before validation/cleaning.
+    # Apply optional user column mapping overrides safely without colliding column names.
     if column_overrides:
-        rename_map = {}
         for target_name, src_col in column_overrides.items():
-            if src_col and src_col in working_df.columns and src_col != target_name:
-                rename_map[src_col] = target_name
-        if rename_map:
-            working_df = working_df.rename(columns=rename_map)
+            if not src_col or src_col not in working_df.columns or src_col == target_name:
+                continue
+            if target_name in working_df.columns:
+                working_df = working_df.rename(columns={target_name: f"_unmapped_{target_name}"})
+            working_df = working_df.rename(columns={src_col: target_name})
 
     val_result = validate_dataset(working_df, require_sentiment=False, require_rating=False)
     if not val_result.is_valid:
         return False, val_result, None
 
-    cleaned_df, clean_summary = clean_dataset(working_df, deduplicate=True)
+    cleaned_df, clean_summary = clean_dataset(
+        working_df,
+        deduplicate=True,
+        strict_optional_fields=False,
+    )
     if cleaned_df.empty:
         val_result.is_valid = False
         val_result.errors.append("No valid non-empty review records remained after cleaning.")
@@ -305,11 +337,14 @@ def process_uploaded_csv(
         preds_df = predict_batch(cleaned_df["review_text"])
         for col in preds_df.columns:
             cleaned_df[col] = preds_df[col].values
-        # Use model prediction as active sentiment when uploaded CSV has no ground-truth label.
+        # Use model prediction as active sentiment when CSV lacks sentiment or has missing labels.
         if "sentiment" not in cleaned_df.columns:
             cleaned_df["sentiment"] = cleaned_df["predicted_sentiment"]
             cleaned_df["sentiment_source"] = "Model Prediction"
         else:
+            missing_sent = cleaned_df["sentiment"].isna()
+            if missing_sent.any():
+                cleaned_df.loc[missing_sent, "sentiment"] = cleaned_df.loc[missing_sent, "predicted_sentiment"]
             cleaned_df["sentiment_source"] = "CSV Label + Model Prediction"
     elif "sentiment" not in cleaned_df.columns:
         val_result.warnings.append(
@@ -319,15 +354,18 @@ def process_uploaded_csv(
     # Assign K-Means topics if topic artifacts exist.
     topics_result: Optional[Dict[str, Any]] = None
     if TOPIC_VECTORIZER_PATH.exists() and KMEANS_MODEL_PATH.exists():
-        topics_result = discover_topics(
-            cleaned_df,
-            text_col="review_text",
-            sentiment_col="sentiment" if "sentiment" in cleaned_df.columns else "",
-            top_keywords_n=8,
-            top_reviews_n=3,
-            already_cleaned=True,
-        )
-        cleaned_df = topics_result["df"]
+        try:
+            topics_result = discover_topics(
+                cleaned_df,
+                text_col="review_text",
+                sentiment_col="sentiment" if "sentiment" in cleaned_df.columns else "",
+                top_keywords_n=8,
+                top_reviews_n=3,
+                already_cleaned=True,
+            )
+            cleaned_df = topics_result["df"]
+        except Exception as exc:
+            val_result.warnings.append(f"Topic assignment skipped for uploaded dataset: {exc}")
 
     initialize_backend_state()
     st.session_state[UPLOADED_DF_KEY] = cleaned_df
@@ -457,6 +495,25 @@ def get_active_analytics_bundle() -> Optional[Dict[str, Any]]:
     return get_cleaned_analytics_bundle()
 
 
+@st.cache_data(show_spinner=False)
+def get_sample_fallback_topics_cached() -> Optional[Dict[str, Any]]:
+    """Compute and cache topic discovery on the 12-row sample_reviews.csv fallback."""
+    df = load_cleaned_dataset_cached()
+    if df is None or df.empty or not (TOPIC_VECTORIZER_PATH.exists() and KMEANS_MODEL_PATH.exists()):
+        return None
+    try:
+        return discover_topics(
+            df,
+            text_col="review_text",
+            sentiment_col="sentiment" if "sentiment" in df.columns else "",
+            top_keywords_n=8,
+            top_reviews_n=3,
+            already_cleaned=True,
+        )
+    except Exception:
+        return None
+
+
 def get_active_topics_bundle() -> Optional[Dict[str, Any]]:
     """Return topic discovery summary, keywords, and representative reviews for active data."""
     mode = get_dataset_mode()
@@ -464,6 +521,9 @@ def get_active_topics_bundle() -> Optional[Dict[str, Any]]:
         return None
     if mode == "uploaded":
         return st.session_state.get(UPLOADED_TOPICS_KEY)
+
+    if is_using_sample_fallback():
+        return get_sample_fallback_topics_cached()
 
     meta = get_cached_topic_metadata()
     if not meta:

@@ -45,6 +45,7 @@ def clean_dataset(
     df: pd.DataFrame,
     deduplicate: bool = True,
     remove_stopwords: bool = True,
+    strict_optional_fields: bool = True,
 ) -> Tuple[pd.DataFrame, Dict[str, Any]]:
     """Clean raw review data while preserving original display text and creating cleaned_text."""
     if df is None or df.empty:
@@ -75,14 +76,23 @@ def clean_dataset(
         invalid_prices_coerced = int(parsed_price.isna().sum())
         work["product_price"] = parsed_price
 
-    # 2. Rating validation (remove invalid/corrupted non-1..5 rows when rating column exists)
+    date_col = mapping.get("date")
+    if date_col:
+        work["date"] = df[date_col]
+
+    # 2. Rating validation
     rate_col = mapping.get("rating")
     invalid_rating_removed = 0
     if rate_col:
         parsed_rate = pd.to_numeric(df[rate_col].astype(str).str.strip(), errors="coerce")
-        valid_rate_mask = parsed_rate.isin(VALID_RATINGS)
-        invalid_rating_removed = int((~valid_rate_mask).sum())
-        work["rating"] = parsed_rate
+        if strict_optional_fields:
+            valid_rate_mask = parsed_rate.isin(VALID_RATINGS)
+            invalid_rating_removed = int((~valid_rate_mask).sum())
+            work["rating"] = parsed_rate
+        else:
+            rounded_rate = parsed_rate.round()
+            work["rating"] = rounded_rate.where(rounded_rate.isin(VALID_RATINGS))
+            valid_rate_mask = pd.Series(True, index=df.index)
     else:
         valid_rate_mask = pd.Series(True, index=df.index)
 
@@ -91,10 +101,15 @@ def clean_dataset(
     invalid_sentiment_removed = 0
     if sent_col:
         norm_sent = df[sent_col].map(normalize_sentiment_value)
-        valid_sent_mask = norm_sent.notna()
-        # Only count rows not already dropped by rating validation
-        invalid_sentiment_removed = int((valid_rate_mask & ~valid_sent_mask).sum())
-        work["sentiment"] = norm_sent
+        if strict_optional_fields:
+            valid_sent_mask = norm_sent.notna()
+            # Only count rows not already dropped by rating validation
+            invalid_sentiment_removed = int((valid_rate_mask & ~valid_sent_mask).sum())
+            work["sentiment"] = norm_sent
+        else:
+            valid_sent_mask = pd.Series(True, index=df.index)
+            if norm_sent.notna().any():
+                work["sentiment"] = norm_sent
     else:
         valid_sent_mask = pd.Series(True, index=df.index)
 
@@ -133,7 +148,10 @@ def clean_dataset(
     work = work.loc[keep_mask].copy()
 
     if "rating" in work.columns:
-        work["rating"] = work["rating"].astype(int)
+        if work["rating"].isna().any():
+            work["rating"] = work["rating"].astype("Int64")
+        else:
+            work["rating"] = work["rating"].astype(int)
 
     # 5. Deduplication using record identity
     duplicates_removed = 0

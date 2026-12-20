@@ -22,6 +22,7 @@ from app.backend_service import (
     get_dataset_status,
     get_evidence_snapshot,
     initialize_backend_state,
+    is_using_sample_fallback,
     models_ready,
     restore_cleaned_dataset,
 )
@@ -77,20 +78,24 @@ def render_overview_page() -> None:
     )
 
     act_left, act_mid, act_right = st.columns([6, 2, 2], vertical_alignment="center")
+    using_sample = is_using_sample_fallback()
     with act_left:
         if mode == "uploaded":
             st.caption("Showing your uploaded CSV dataset scored with the trained sentiment and K-Means topic models.")
+        elif mode == "cleaned" and using_sample:
+            st.caption("Showing sample_reviews.csv demo fallback scored with the trained ML models (upload any CSV to analyze your own data).")
         elif mode == "cleaned":
             st.caption("Showing cleaned Flipkart customer review analytics and trained K-Means topic discovery results.")
         else:
-            st.caption("No dataset currently active. Restore the cleaned dataset or upload a CSV on Upload Dataset.")
+            st.caption("No dataset currently active. Restore the default dataset or upload a CSV on Upload Dataset.")
     with act_mid:
         if mode != "empty":
             if st.button("Clear Active View", key="overview_clear_btn", icon=":material/visibility_off:", width="stretch"):
                 clear_active_dataset()
                 st.rerun()
         else:
-            if st.button("Load Cleaned Dataset", key="overview_restore_btn", icon=":material/restart_alt:", width="stretch", type="primary"):
+            restore_label = "Load Sample Dataset" if using_sample else "Load Cleaned Dataset"
+            if st.button(restore_label, key="overview_restore_btn", icon=":material/restart_alt:", width="stretch", type="primary"):
                 restore_cleaned_dataset()
                 st.rerun()
     with act_right:

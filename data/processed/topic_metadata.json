@@ -1,0 +1,442 @@
+{
+  "generated_at": "2026-12-18T06:50:20.080951+00:00",
+  "algorithm": "TF-IDF + K-Means Clustering",
+  "total_clustered_reviews": 112260,
+  "skipped_generic_only_reviews": 56671,
+  "vocabulary_size": 7992,
+  "selected_k": 8,
+  "final_silhouette_cosine": 0.0536,
+  "final_inertia": 98790.5,
+  "k_experiments": [
+    {
+      "k": 4,
+      "silhouette_cosine": 0.0294,
+      "inertia": 102572.63
+    },
+    {
+      "k": 5,
+      "silhouette_cosine": 0.0363,
+      "inertia": 101295.61
+    },
+    {
+      "k": 6,
+      "silhouette_cosine": 0.0416,
+      "inertia": 100420.26
+    },
+    {
+      "k": 7,
+      "silhouette_cosine": 0.043,
+      "inertia": 100349.93
+    },
+    {
+      "k": 8,
+      "silhouette_cosine": 0.0536,
+      "inertia": 98790.5
+    }
+  ],
+  "cluster_labels": {
+    "0": "Topic 1: Camera / Beginners / Dslr",
+    "1": "Topic 2: Not / Quality / Money",
+    "2": "Topic 3: Quality / Price / Worth",
+    "3": "Topic 4: Working / Not / Properly",
+    "4": "Topic 5: Superb / Quality / Price",
+    "5": "Topic 6: Money / Value / Worth",
+    "6": "Topic 7: Beautiful / Watch / Quality",
+    "7": "Topic 8: Not / Quality / Price"
+  },
+  "cluster_keywords": {
+    "0": [
+      "camera",
+      "beginners",
+      "camera beginners",
+      "camera quality",
+      "camera not",
+      "dslr",
+      "not",
+      "quality"
+    ],
+    "1": [
+      "not",
+      "quality not",
+      "quality",
+      "not not",
+      "money",
+      "not quality",
+      "price",
+      "small"
+    ],
+    "2": [
+      "quality",
+      "price",
+      "worth",
+      "small",
+      "time",
+      "sole",
+      "returned",
+      "sound"
+    ],
+    "3": [
+      "working",
+      "not working",
+      "not",
+      "working properly",
+      "properly",
+      "working fine",
+      "fine",
+      "month"
+    ],
+    "4": [
+      "superb",
+      "superb quality",
+      "quality",
+      "quality superb",
+      "superb sound",
+      "superb price",
+      "price",
+      "fitting"
+    ],
+    "5": [
+      "money",
+      "value",
+      "value money",
+      "worth money",
+      "worth",
+      "waste money",
+      "waste",
+      "quality value"
+    ],
+    "6": [
+      "beautiful",
+      "beautiful watch",
+      "beautiful quality",
+      "watch",
+      "quality",
+      "quality beautiful",
+      "kajal",
+      "bag"
+    ],
+    "7": [
+      "not",
+      "quality",
+      "price",
+      "worth",
+      "sound",
+      "small",
+      "delivery",
+      "no"
+    ]
+  },
+  "topic_summary": [
+    {
+      "topic_id": 7,
+      "topic_label": "Topic 8: Not / Quality / Price",
+      "reviews": 93665,
+      "share_pct": 83.44,
+      "positive": 69013,
+      "neutral": 6184,
+      "negative": 18468,
+      "positive_pct": 73.7,
+      "neutral_pct": 6.6,
+      "negative_pct": 19.7
+    },
+    {
+      "topic_id": 2,
+      "topic_label": "Topic 3: Quality / Price / Worth",
+      "reviews": 5663,
+      "share_pct": 5.04,
+      "positive": 4259,
+      "neutral": 84,
+      "negative": 1320,
+      "positive_pct": 75.2,
+      "neutral_pct": 1.5,
+      "negative_pct": 23.3
+    },
+    {
+      "topic_id": 5,
+      "topic_label": "Topic 6: Money / Value / Worth",
+      "reviews": 4099,
+      "share_pct": 3.65,
+      "positive": 3698,
+      "neutral": 32,
+      "negative": 369,
+      "positive_pct": 90.2,
+      "neutral_pct": 0.8,
+      "negative_pct": 9.0
+    },
+    {
+      "topic_id": 1,
+      "topic_label": "Topic 2: Not / Quality / Money",
+      "reviews": 2986,
+      "share_pct": 2.66,
+      "positive": 579,
+      "neutral": 344,
+      "negative": 2063,
+      "positive_pct": 19.4,
+      "neutral_pct": 11.5,
+      "negative_pct": 69.1
+    },
+    {
+      "topic_id": 3,
+      "topic_label": "Topic 4: Working / Not / Properly",
+      "reviews": 2711,
+      "share_pct": 2.41,
+      "positive": 1226,
+      "neutral": 182,
+      "negative": 1303,
+      "positive_pct": 45.2,
+      "neutral_pct": 6.7,
+      "negative_pct": 48.1
+    },
+    {
+      "topic_id": 4,
+      "topic_label": "Topic 5: Superb / Quality / Price",
+      "reviews": 1541,
+      "share_pct": 1.37,
+      "positive": 1522,
+      "neutral": 16,
+      "negative": 3,
+      "positive_pct": 98.8,
+      "neutral_pct": 1.0,
+      "negative_pct": 0.2
+    },
+    {
+      "topic_id": 6,
+      "topic_label": "Topic 7: Beautiful / Watch / Quality",
+      "reviews": 993,
+      "share_pct": 0.88,
+      "positive": 987,
+      "neutral": 4,
+      "negative": 2,
+      "positive_pct": 99.4,
+      "neutral_pct": 0.4,
+      "negative_pct": 0.2
+    },
+    {
+      "topic_id": 0,
+      "topic_label": "Topic 1: Camera / Beginners / Dslr",
+      "reviews": 602,
+      "share_pct": 0.54,
+      "positive": 489,
+      "neutral": 15,
+      "negative": 98,
+      "positive_pct": 81.2,
+      "neutral_pct": 2.5,
+      "negative_pct": 16.3
+    }
+  ],
+  "representative_reviews": {
+    "0": [
+      {
+        "review_text": "nice product — wonderful camera",
+        "sentiment": "Positive",
+        "rating": 4,
+        "product_name": "SOS JOVO IP Dual Antenna WiFi CCTV CAMERA Wireless HD IP Security Camera CCTV Supports up to 64 GB SD card Fully Night Vision Smart Monitoring System Compatible With Mobile Tablet Security Camera64 GB 1 Channel",
+        "similarity": 0.9742,
+        "topic_label": "Topic 1: Camera / Beginners / Dslr"
+      },
+      {
+        "review_text": "highly recommended — super camera",
+        "sentiment": "Positive",
+        "rating": 5,
+        "product_name": "Canon EOS 3000D DSLR Camera 1 Camera Body, 18 - 55 mm Lens (Black)",
+        "similarity": 0.9742,
+        "topic_label": "Topic 1: Camera / Beginners / Dslr"
+      },
+      {
+        "review_text": "classy product — good camera i love it",
+        "sentiment": "Positive",
+        "rating": 5,
+        "product_name": "Canon EOS 3000D DSLR Camera 1 Camera Body, 18 - 55 mm Lens (Black)",
+        "similarity": 0.9742,
+        "topic_label": "Topic 1: Camera / Beginners / Dslr"
+      }
+    ],
+    "1": [
+      {
+        "review_text": "just okay — not so good",
+        "sentiment": "Negative",
+        "rating": 3,
+        "product_name": "MAHARAJA WHITELINE 65 L Desert Air Cooler (White, Grey, Rambo Grey / AC-303)",
+        "similarity": 0.9932,
+        "topic_label": "Topic 2: Not / Quality / Money"
+      },
+      {
+        "review_text": "wonderful — not bad",
+        "sentiment": "Positive",
+        "rating": 5,
+        "product_name": "cello Pack of 18 Opalware Cello Dazzle Lush Fiesta Opalware Dinner Set, 18 Pieces Dinner Set (White, Microwave Safe)",
+        "similarity": 0.9932,
+        "topic_label": "Topic 2: Not / Quality / Money"
+      },
+      {
+        "review_text": "very poor — very badeasily breakablepls dont take it",
+        "sentiment": "Negative",
+        "rating": 1,
+        "product_name": "cello Pack of 18 Opalware Cello Dazzle Lush Fiesta Opalware Dinner Set, 18 Pieces Dinner Set (White, Microwave Safe)",
+        "similarity": 0.9932,
+        "topic_label": "Topic 2: Not / Quality / Money"
+      }
+    ],
+    "2": [
+      {
+        "review_text": "expected a better product — bad quality",
+        "sentiment": "Negative",
+        "rating": 2,
+        "product_name": "Candes 60 L Room/Personal Air Cooler (White, Black, CRETA)",
+        "similarity": 1.0,
+        "topic_label": "Topic 3: Quality / Price / Worth"
+      },
+      {
+        "review_text": "terrific — good quality products",
+        "sentiment": "Positive",
+        "rating": 5,
+        "product_name": "cello Pack of 18 Opalware Cello Dazzle Lush Fiesta Opalware Dinner Set, 18 Pieces Dinner Set (White, Microwave Safe)",
+        "similarity": 1.0,
+        "topic_label": "Topic 3: Quality / Price / Worth"
+      },
+      {
+        "review_text": "best in the market! — quality is awesome",
+        "sentiment": "Positive",
+        "rating": 5,
+        "product_name": "cello Pack of 18 Opalware Cello Dazzle Lush Fiesta Opalware Dinner Set, 18 Pieces Dinner Set (White, Microwave Safe)",
+        "similarity": 1.0,
+        "topic_label": "Topic 3: Quality / Price / Worth"
+      }
+    ],
+    "3": [
+      {
+        "review_text": "worthless — not working",
+        "sentiment": "Negative",
+        "rating": 1,
+        "product_name": "Seagate One Touch with Password Protection for Windows & Mac with 3 years Data Recovery Services - Portable 2 TB External Hard Disk Drive (HDD) (Light Blue)",
+        "similarity": 0.8855,
+        "topic_label": "Topic 4: Working / Not / Properly"
+      },
+      {
+        "review_text": "very poor — not working",
+        "sentiment": "Negative",
+        "rating": 1,
+        "product_name": "Seagate One Touch with Password Protection for Windows & Mac with 3 years Data Recovery Services - Portable 2 TB External Hard Disk Drive (HDD) (Light Blue)",
+        "similarity": 0.8855,
+        "topic_label": "Topic 4: Working / Not / Properly"
+      },
+      {
+        "review_text": "useless product — its not working",
+        "sentiment": "Negative",
+        "rating": 1,
+        "product_name": "Butterfly Rapid Plus Wet Grinder with Coconut Scraper (Blue)? ? (Ink Blue)",
+        "similarity": 0.8855,
+        "topic_label": "Topic 4: Working / Not / Properly"
+      }
+    ],
+    "4": [
+      {
+        "review_text": "worth every penny — superb",
+        "sentiment": "Positive",
+        "rating": 5,
+        "product_name": "MAHARAJA WHITELINE 65 L Desert Air Cooler (White, Grey, Rambo Grey / AC-303)",
+        "similarity": 0.9935,
+        "topic_label": "Topic 5: Superb / Quality / Price"
+      },
+      {
+        "review_text": "wonderful — superb",
+        "sentiment": "Positive",
+        "rating": 5,
+        "product_name": "cello Pack of 18 Opalware Cello Dazzle Lush Fiesta Opalware Dinner Set, 18 Pieces Dinner Set (White, Microwave Safe)",
+        "similarity": 0.9935,
+        "topic_label": "Topic 5: Superb / Quality / Price"
+      },
+      {
+        "review_text": "terrific — superb i really like it",
+        "sentiment": "Positive",
+        "rating": 5,
+        "product_name": "cello Pack of 18 Opalware Cello Dazzle Lush Fiesta Opalware Dinner Set, 18 Pieces Dinner Set (White, Microwave Safe)",
+        "similarity": 0.9935,
+        "topic_label": "Topic 5: Superb / Quality / Price"
+      }
+    ],
+    "5": [
+      {
+        "review_text": "just wow! — nice product value for money",
+        "sentiment": "Positive",
+        "rating": 5,
+        "product_name": "cello Pack of 18 Opalware Cello Dazzle Lush Fiesta Opalware Dinner Set, 18 Pieces Dinner Set (White, Microwave Safe)",
+        "similarity": 0.9723,
+        "topic_label": "Topic 6: Money / Value / Worth"
+      },
+      {
+        "review_text": "brilliant — value for money",
+        "sentiment": "Positive",
+        "rating": 5,
+        "product_name": "cello Pack of 18 Opalware Cello Dazzle Lush Fiesta Opalware Dinner Set, 18 Pieces Dinner Set (White, Microwave Safe)",
+        "similarity": 0.9723,
+        "topic_label": "Topic 6: Money / Value / Worth"
+      },
+      {
+        "review_text": "excellent — nice product value for money",
+        "sentiment": "Positive",
+        "rating": 5,
+        "product_name": "cello Pack of 18 Opalware Cello Dazzle Lush Fiesta Opalware Dinner Set, 18 Pieces Dinner Set (White, Microwave Safe)",
+        "similarity": 0.9723,
+        "topic_label": "Topic 6: Money / Value / Worth"
+      }
+    ],
+    "6": [
+      {
+        "review_text": "wonderful — beautiful product go for it",
+        "sentiment": "Positive",
+        "rating": 5,
+        "product_name": "Hindware Ripple 90 Auto Clean Wall Mounted Chimney (Inox 1350 CMH)",
+        "similarity": 0.9983,
+        "topic_label": "Topic 7: Beautiful / Watch / Quality"
+      },
+      {
+        "review_text": "wonderful — looks so good and beautiful",
+        "sentiment": "Positive",
+        "rating": 4,
+        "product_name": "Hindware Ripple 90 Auto Clean Wall Mounted Chimney (Inox 1350 CMH)",
+        "similarity": 0.9983,
+        "topic_label": "Topic 7: Beautiful / Watch / Quality"
+      },
+      {
+        "review_text": "wonderful — beautiful product",
+        "sentiment": "Positive",
+        "rating": 4,
+        "product_name": "VICTORY Medium Weight ( Pack of 1 ) Rubber Cricket Tennis Ball Cricket Rubber Ball (Pack of 1)",
+        "similarity": 0.9983,
+        "topic_label": "Topic 7: Beautiful / Watch / Quality"
+      }
+    ],
+    "7": [
+      {
+        "review_text": "expected a better product — quality doesnt commensurate with the price",
+        "sentiment": "Negative",
+        "rating": 2,
+        "product_name": "Mi 5A 80 cm (32 inch) HD Ready LED Smart Android TV with Dolby Audio (2022 Model)",
+        "similarity": 0.4879,
+        "topic_label": "Topic 8: Not / Quality / Price"
+      },
+      {
+        "review_text": "fair — worth for the price eventhough the quality is not so goodbabukaduthuruthy",
+        "sentiment": "Positive",
+        "rating": 3,
+        "product_name": "Habitat Green Plastic Area Rug45 cm X 120 cm Rectangle",
+        "similarity": 0.4106,
+        "topic_label": "Topic 8: Not / Quality / Price"
+      },
+      {
+        "review_text": "does the job — sound quality is very bad at full volumebut its ok for this price",
+        "sentiment": "Neutral",
+        "rating": 3,
+        "product_name": "Mivi Fort S24 Soundbar with FM Mode and 2 full range drivers, Made in India 24 W Bluetooth Soundbar ? ? (Black, 2.0 Channel)",
+        "similarity": 0.4084,
+        "topic_label": "Topic 8: Not / Quality / Price"
+      }
+    ]
+  },
+  "artifacts": {
+    "vectorizer": "D:\\AI-Customer-Feedback-Intelligence\\models\\topic_vectorizer.joblib",
+    "kmeans_model": "D:\\AI-Customer-Feedback-Intelligence\\models\\kmeans_model.joblib"
+  },
+  "note": "K-Means groups lexically similar reviews mathematically via TF-IDF centroids; topic labels are descriptive keyword summaries rather than semantic comprehension."
+}

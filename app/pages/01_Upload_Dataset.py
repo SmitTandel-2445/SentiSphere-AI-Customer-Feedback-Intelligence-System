@@ -12,9 +12,11 @@ from app.backend_service import (
     get_dataset_mode,
     get_dataset_status,
     get_uploaded_meta,
+    is_using_sample_fallback,
     process_uploaded_csv,
     restore_cleaned_dataset,
 )
+from src.data.validator import infer_column_mapping
 from app.components import (
     card_container,
     render_empty_state,
@@ -74,13 +76,21 @@ def render_page() -> None:
                 try:
                     uploaded_file_name = uploaded_file.name
                     uploaded_file_size = uploaded_file.size
-                    try:
-                        uploaded_raw_df = pd.read_csv(uploaded_file)
-                    except UnicodeDecodeError:
-                        uploaded_file.seek(0)
-                        uploaded_raw_df = pd.read_csv(uploaded_file, encoding="latin-1")
+                    upload_sig = (uploaded_file_name, uploaded_file_size)
+                    if st.session_state.get("_raw_upload_sig") != upload_sig:
+                        try:
+                            parsed_df = pd.read_csv(uploaded_file)
+                        except UnicodeDecodeError:
+                            uploaded_file.seek(0)
+                            parsed_df = pd.read_csv(uploaded_file, encoding="latin-1")
+                        st.session_state["_raw_upload_sig"] = upload_sig
+                        st.session_state["_raw_upload_df"] = parsed_df
+                    uploaded_raw_df = st.session_state.get("_raw_upload_df")
                 except Exception as exc:
                     st.error(f"Could not parse CSV file: {exc}")
+            else:
+                st.session_state.pop("_raw_upload_sig", None)
+                st.session_state.pop("_raw_upload_df", None)
 
     with col_guide:
         with card_container("upload_guide"):
@@ -101,15 +111,24 @@ def render_page() -> None:
                 </ul>
                 """
             )
+            default_btn_label = "Load Sample" if is_using_sample_fallback() else "Load Cleaned"
             btn_col1, btn_col2 = st.columns(2)
             with btn_col1:
-                if st.button("Load Cleaned", key="upload_use_cleaned", icon=":material/restart_alt:", width="stretch"):
+                if st.button(default_btn_label, key="upload_use_cleaned", icon=":material/restart_alt:", width="stretch"):
                     restore_cleaned_dataset()
                     st.rerun()
             with btn_col2:
                 if st.button("Clear Dataset", key="upload_clear_data", icon=":material/delete_outline:", width="stretch"):
+                    st.session_state.pop("_raw_upload_sig", None)
+                    st.session_state.pop("_raw_upload_df", None)
                     clear_active_dataset()
                     st.rerun()
+
+    flash = st.session_state.pop("_upload_flash", None)
+    if flash:
+        st.success(flash["success"])
+        for warn in flash.get("warnings", []):
+            st.warning(warn)
 
     # Column mapping & validation workflow when a CSV is selected in uploader
     if uploaded_raw_df is not None:
@@ -117,6 +136,13 @@ def render_page() -> None:
             "Column Mapping & Validation",
             subtitle=f"File '{uploaded_file_name}' ({len(uploaded_raw_df):,} rows × {len(uploaded_raw_df.columns)} columns) ready for validation.",
             icon_name="settings",
+        )
+        detected = infer_column_mapping(uploaded_raw_df)
+        det_text = detected.get("review_text") or detected.get("review_summary") or detected.get("review_title") or "Not auto-detected"
+        det_cat = detected.get("product_category") or detected.get("product_name") or "Optional / None"
+        st.caption(
+            f"Auto-detected columns — Text: `{det_text}` · Category/Product: `{det_cat}` · "
+            f"Rating: `{detected.get('rating') or 'None'}` · Sentiment: `{detected.get('sentiment') or 'Predicted by ML'}`"
         )
         raw_cols = ["(Auto-detect)"] + [str(c) for c in uploaded_raw_df.columns]
         m1, m2, m3, m4 = st.columns(4)
@@ -153,9 +179,11 @@ def render_page() -> None:
                 for err in val_res.errors:
                     st.error(err)
             else:
-                st.success(f"Processed '{uploaded_file_name}' successfully! All dashboard pages now reflect your uploaded CSV.")
-                for warn in val_res.warnings:
-                    st.warning(warn)
+                st.session_state["_upload_flash"] = {
+                    "success": f"Processed '{uploaded_file_name}' successfully! All dashboard pages now reflect your uploaded CSV.",
+                    "warnings": list(val_res.warnings),
+                }
+                st.rerun()
 
     active_df = get_active_reviews_df()
     mode = get_dataset_mode()

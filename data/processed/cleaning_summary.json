@@ -1,0 +1,32 @@
+{
+  "original_record_count": 205052,
+  "records_removed_total": 36091,
+  "breakdown_removed": {
+    "invalid_rating_rows": 3,
+    "missing_or_invalid_sentiment_rows": 0,
+    "empty_review_rows": 2,
+    "duplicate_rows": 36082,
+    "empty_after_preprocessing_rows": 4
+  },
+  "missing_values_handled": {
+    "missing_review_title_filled": 24664,
+    "missing_review_summary_filled_or_fallback": 11,
+    "invalid_or_missing_price_coerced_nan": 3
+  },
+  "final_record_count": 168961,
+  "retention_pct": 82.4,
+  "sentiment_distribution": {
+    "Positive": 133291,
+    "Negative": 26252,
+    "Neutral": 9418
+  },
+  "rating_distribution": {
+    "1": 19695,
+    "2": 6148,
+    "3": 14195,
+    "4": 33175,
+    "5": 95748
+  },
+  "source_file": "D:\\AI-Customer-Feedback-Intelligence\\data\\raw\\Dataset-SA.csv\\Dataset-SA.csv",
+  "output_file": "D:\\AI-Customer-Feedback-Intelligence\\data\\processed\\cleaned_reviews.csv"
+}

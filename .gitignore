@@ -20,16 +20,21 @@ htmlcov/
 # Jupyter notebooks
 .ipynb_checkpoints/
 
-# Trained model artifacts (keep .gitkeep)
+# Trained model artifacts (track lightweight .joblib models for cloud deployment; ignore .pkl)
 models/*.pkl
-models/*.joblib
 !models/.gitkeep
+!models/*.joblib
 
-# Raw and processed datasets (keep .gitkeep and data/sample_reviews.csv)
+# Raw and large processed datasets (keep .gitkeep, sample_reviews.csv, and small JSON reports)
 data/raw/*
 !data/raw/.gitkeep
-data/processed/*
+data/processed/*.csv
+data/processed/*.md
 !data/processed/.gitkeep
+!data/processed/*.json
+
+# Generated local PDF reports
+*.pdf
 
 # Local Hugging Face / cache & logs
 .cache/
