@@ -92,7 +92,10 @@ def render_page() -> None:
                         st.session_state["_raw_upload_truncated"] = was_truncated
                     uploaded_raw_df = st.session_state.get("_raw_upload_df")
                     if st.session_state.get("_raw_upload_truncated"):
-                        st.info(f"Portfolio demo safety cap: loaded the first {MAX_UPLOAD_ROWS:,} rows to keep Cloud memory fast and stable.")
+                        render_html_block(
+                            f'<p style="margin:0.4rem 0 0 0;font-size:0.76rem;color:var(--text-muted);opacity:0.82;line-height:1.4;">'
+                            f"System safety cap: loaded the first {MAX_UPLOAD_ROWS:,} rows to keep Cloud memory fast and stable.</p>"
+                        )
                 except Exception as exc:
                     st.error(f"Upload blocked or failed to parse: {exc}")
             else:
