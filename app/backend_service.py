@@ -146,7 +146,7 @@ def load_cleaned_dataset_cached() -> Optional[pd.DataFrame]:
             strict_optional_fields=False,
         )
         if SENTIMENT_PIPELINE_PATH.exists() and not cleaned_sample.empty:
-            preds_df = predict_batch(cleaned_sample["review_text"])
+            preds_df = predict_batch(cleaned_sample["cleaned_text"], already_cleaned=True)
             for col in preds_df.columns:
                 cleaned_sample[col] = preds_df[col].values
         return cleaned_sample
@@ -305,9 +305,14 @@ def process_uploaded_csv(
     filename: str,
     size_bytes: int,
     column_overrides: Optional[Dict[str, Optional[str]]] = None,
+    max_rows: Optional[int] = None,
 ) -> Tuple[bool, ValidationResult, Optional[Dict[str, Any]]]:
     """Validate, safely clean, and score an uploaded CSV without altering training data."""
-    working_df = raw_df.copy()
+    total_raw_rows = len(raw_df)
+    if max_rows is not None and max_rows > 0 and total_raw_rows > max_rows:
+        working_df = raw_df.sample(n=int(max_rows), random_state=42).reset_index(drop=True)
+    else:
+        working_df = raw_df.copy()
 
     # Apply optional user column mapping overrides safely without colliding column names.
     if column_overrides:
@@ -332,9 +337,9 @@ def process_uploaded_csv(
         val_result.errors.append("No valid non-empty review records remained after cleaning.")
         return False, val_result, None
 
-    # Score sentiment using trained pipeline if available.
+    # Score sentiment using trained pipeline if available (reuse already-cleaned text).
     if SENTIMENT_PIPELINE_PATH.exists():
-        preds_df = predict_batch(cleaned_df["review_text"])
+        preds_df = predict_batch(cleaned_df["cleaned_text"], already_cleaned=True)
         for col in preds_df.columns:
             cleaned_df[col] = preds_df[col].values
         # Use model prediction as active sentiment when CSV lacks sentiment or has missing labels.
@@ -367,6 +372,12 @@ def process_uploaded_csv(
         except Exception as exc:
             val_result.warnings.append(f"Topic assignment skipped for uploaded dataset: {exc}")
 
+    if max_rows is not None and max_rows > 0 and total_raw_rows > max_rows:
+        val_result.warnings.insert(
+            0,
+            f"Fast Cloud Sampling active: analyzed {len(working_df):,} randomly sampled rows out of {total_raw_rows:,} total uploaded rows.",
+        )
+
     initialize_backend_state()
     st.session_state[UPLOADED_DF_KEY] = cleaned_df
     st.session_state[UPLOADED_TOPICS_KEY] = topics_result
@@ -375,7 +386,7 @@ def process_uploaded_csv(
     st.session_state[UPLOADED_META_KEY] = {
         "filename": filename,
         "rows": len(cleaned_df),
-        "raw_rows": len(raw_df),
+        "raw_rows": total_raw_rows,
         "columns": len(cleaned_df.columns),
         "size_kb": round(size_bytes / 1024, 2),
         "cleaning_summary": clean_summary,
@@ -552,7 +563,11 @@ def get_sample_model_predictions(limit: int = 100) -> pd.DataFrame:
     if df is None or df.empty or not SENTIMENT_PIPELINE_PATH.exists():
         return pd.DataFrame()
     sample = df.head(limit).copy().reset_index(drop=True)
-    preds = predict_batch(sample["review_text"])
+    use_cleaned = "cleaned_text" in sample.columns
+    preds = predict_batch(
+        sample["cleaned_text"] if use_cleaned else sample["review_text"],
+        already_cleaned=use_cleaned,
+    )
     for col in preds.columns:
         sample[col] = preds[col].values
     return sample

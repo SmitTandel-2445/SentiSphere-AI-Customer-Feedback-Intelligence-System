@@ -56,18 +56,20 @@ def clean_dataset(
 
     work = pd.DataFrame(index=df.index)
 
-    # 1. Product metadata
+    # 1. Product metadata (deduplicate string normalization across repeated group names)
     prod_col = mapping.get("product_name")
     if prod_col:
-        work["product_name"] = df[prod_col].map(lambda x: _clean_display_string(x, strip_artifacts=True))
-        work["product_name"] = work["product_name"].replace("", "Unknown Product")
+        prod_series = df[prod_col]
+        prod_map = {val: _clean_display_string(val, strip_artifacts=True) for val in prod_series.unique()}
+        work["product_name"] = prod_series.map(prod_map).replace("", "Unknown Product")
     else:
         work["product_name"] = "Unknown Product"
 
     cat_col = mapping.get("product_category")
     if cat_col:
-        work["product_category"] = df[cat_col].map(lambda x: _clean_display_string(x, strip_artifacts=True))
-        work["product_category"] = work["product_category"].replace("", "Uncategorized")
+        cat_series = df[cat_col]
+        cat_map = {val: _clean_display_string(val, strip_artifacts=True) for val in cat_series.unique()}
+        work["product_category"] = cat_series.map(cat_map).replace("", "Uncategorized")
 
     price_col = mapping.get("product_price")
     invalid_prices_coerced = 0

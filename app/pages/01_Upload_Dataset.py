@@ -79,10 +79,10 @@ def render_page() -> None:
                     upload_sig = (uploaded_file_name, uploaded_file_size)
                     if st.session_state.get("_raw_upload_sig") != upload_sig:
                         try:
-                            parsed_df = pd.read_csv(uploaded_file)
+                            parsed_df = pd.read_csv(uploaded_file, low_memory=False)
                         except UnicodeDecodeError:
                             uploaded_file.seek(0)
-                            parsed_df = pd.read_csv(uploaded_file, encoding="latin-1")
+                            parsed_df = pd.read_csv(uploaded_file, encoding="latin-1", low_memory=False)
                         st.session_state["_raw_upload_sig"] = upload_sig
                         st.session_state["_raw_upload_df"] = parsed_df
                     uploaded_raw_df = st.session_state.get("_raw_upload_df")
@@ -162,6 +162,16 @@ def render_page() -> None:
             "sentiment": None if map_sent == "(Auto-detect)" else map_sent,
         }
 
+        max_rows_limit = None
+        if len(uploaded_raw_df) > 25000:
+            fast_sample = st.checkbox(
+                f"Fast Mode: analyze 25,000-row representative sample (recommended for {len(uploaded_raw_df):,} rows on Streamlit Cloud)",
+                value=is_using_sample_fallback(),
+                key="upload_fast_sample_toggle",
+            )
+            if fast_sample:
+                max_rows_limit = 25000
+
         if st.button(
             "Validate, Clean & Run AI Analysis",
             key="process_uploaded_btn",
@@ -174,6 +184,7 @@ def render_page() -> None:
                     filename=uploaded_file_name,
                     size_bytes=uploaded_file_size,
                     column_overrides=overrides,
+                    max_rows=max_rows_limit,
                 )
             if not ok:
                 for err in val_res.errors:

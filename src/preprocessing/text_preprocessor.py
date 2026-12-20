@@ -45,33 +45,63 @@ _NON_WORD_NO_PUNCT_RE = re.compile(r"[^a-z0-9\s]+")
 _NON_WORD_KEEP_PUNCT_RE = re.compile(r"[^a-z0-9!?\s]+")
 _PUNCT_SPACE_RE = re.compile(r"([!?])")
 
-_CONTRACTION_PATTERNS = [
-    (re.compile(r"\bwon['’]?t\b"), "will not"),
-    (re.compile(r"\bcan['’]?t\b"), "can not"),
-    (re.compile(r"\bcannot\b"), "can not"),
-    (re.compile(r"\bshan['’]?t\b"), "shall not"),
-    (re.compile(r"\bdon['’]?t\b"), "do not"),
-    (re.compile(r"\bdoesn['’]?t\b"), "does not"),
-    (re.compile(r"\bdidn['’]?t\b"), "did not"),
-    (re.compile(r"\bisn['’]?t\b"), "is not"),
-    (re.compile(r"\baren['’]?t\b"), "are not"),
-    (re.compile(r"\bwasn['’]?t\b"), "was not"),
-    (re.compile(r"\bweren['’]?t\b"), "were not"),
-    (re.compile(r"\bwouldn['’]?t\b"), "would not"),
-    (re.compile(r"\bcouldn['’]?t\b"), "could not"),
-    (re.compile(r"\bshouldn['’]?t\b"), "should not"),
-    (re.compile(r"\bhaven['’]?t\b"), "have not"),
-    (re.compile(r"\bhasn['’]?t\b"), "has not"),
-    (re.compile(r"\bhadn['’]?t\b"), "had not"),
-    (re.compile(r"\bmustn['’]?t\b"), "must not"),
-    (re.compile(r"([a-z]+)n['’]t\b"), r"\1 not"),
-    (re.compile(r"['’]s\b"), ""),
-    (re.compile(r"['’]re\b"), " are"),
-    (re.compile(r"['’]ve\b"), " have"),
-    (re.compile(r"['’]ll\b"), " will"),
-    (re.compile(r"['’]d\b"), " would"),
-    (re.compile(r"['’]m\b"), " am"),
-]
+_CONTRACTION_MAP = {
+    "won't": "will not",
+    "wont": "will not",
+    "can't": "can not",
+    "cant": "can not",
+    "cannot": "can not",
+    "shan't": "shall not",
+    "shant": "shall not",
+    "don't": "do not",
+    "dont": "do not",
+    "doesn't": "does not",
+    "doesnt": "does not",
+    "didn't": "did not",
+    "didnt": "did not",
+    "isn't": "is not",
+    "isnt": "is not",
+    "aren't": "are not",
+    "arent": "are not",
+    "wasn't": "was not",
+    "wasnt": "was not",
+    "weren't": "were not",
+    "werent": "were not",
+    "wouldn't": "would not",
+    "wouldnt": "would not",
+    "couldn't": "could not",
+    "couldnt": "could not",
+    "shouldn't": "should not",
+    "shouldnt": "should not",
+    "haven't": "have not",
+    "havent": "have not",
+    "hasn't": "has not",
+    "hasnt": "has not",
+    "hadn't": "had not",
+    "hadnt": "had not",
+    "mustn't": "must not",
+    "mustnt": "must not",
+    "'s": "",
+    "'re": " are",
+    "'ve": " have",
+    "'ll": " will",
+    "'d": " would",
+    "'m": " am",
+}
+
+_COMBINED_CONTRACTION_RE = re.compile(
+    r"\b(?:won'?t|can'?t|cannot|shan'?t|don'?t|doesn'?t|didn'?t|isn'?t|aren'?t|wasn'?t|"
+    r"weren'?t|wouldn'?t|couldn'?t|shouldn'?t|haven'?t|hasn'?t|hadn'?t|mustn'?t)\b"
+    r"|(?P<stem>[a-z]+)n't\b"
+    r"|'(?:s|re|ve|ll|d|m)\b"
+)
+
+
+def _replace_contraction(match: re.Match) -> str:
+    stem = match.group("stem")
+    if stem is not None:
+        return f"{stem} not"
+    return _CONTRACTION_MAP[match.group(0)]
 
 
 @lru_cache(maxsize=1)
@@ -98,12 +128,16 @@ def remove_noise(text: object) -> str:
     if text is None or (isinstance(text, float) and pd.isna(text)):
         return ""
     value = str(text)
-    if not value or value.lower() == "nan":
+    if not value or value == "nan" or value.lower() == "nan":
         return ""
-    value = _URL_RE.sub(" ", value)
-    value = _HTML_TAG_RE.sub(" ", value)
-    value = _EMAIL_RE.sub(" ", value)
-    value = _REPEATED_Q_RE.sub(" ", value)
+    if "http" in value or "www." in value or "HTTP" in value or "WWW." in value:
+        value = _URL_RE.sub(" ", value)
+    if "<" in value:
+        value = _HTML_TAG_RE.sub(" ", value)
+    if "@" in value:
+        value = _EMAIL_RE.sub(" ", value)
+    if "??" in value:
+        value = _REPEATED_Q_RE.sub(" ", value)
     value = _CONTROL_RE.sub(" ", value)
     return _MULTI_SPACE_RE.sub(" ", value).strip()
 
@@ -114,8 +148,10 @@ def normalize_text(text: object, preserve_punctuation: bool = False) -> str:
     if not cleaned:
         return ""
 
-    for pattern, replacement in _CONTRACTION_PATTERNS:
-        cleaned = pattern.sub(replacement, cleaned)
+    if "’" in cleaned:
+        cleaned = cleaned.replace("’", "'")
+    if "'" in cleaned or "nt" in cleaned or "cannot" in cleaned:
+        cleaned = _COMBINED_CONTRACTION_RE.sub(_replace_contraction, cleaned)
 
     # Reduce elongated characters like 'goooood' -> 'good' (max 2 repeats).
     cleaned = _REPEAT_CHAR_RE.sub(r"\1\1", cleaned)

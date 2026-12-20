@@ -67,8 +67,9 @@ def predict_batch(
     texts: Iterable[object],
     model_path: Path = SENTIMENT_PIPELINE_PATH,
     batch_size: int = 10000,
+    already_cleaned: bool = False,
 ) -> pd.DataFrame:
-    """Predict sentiments and probabilities for a collection of reviews in memory-safe batches."""
+    """Predict sentiments and probabilities for a collection of reviews in a single pass."""
     text_list: List[str] = [
         "" if (t is None or (isinstance(t, float) and pd.isna(t))) else str(t).strip()
         for t in texts
@@ -82,6 +83,22 @@ def predict_batch(
     classes = [str(c) for c in getattr(pipeline, "classes_", [])]
     has_proba = hasattr(pipeline, "predict_proba")
 
+    # Skip redundant NLP preprocessing if caller already passes cleaned_text and pipeline exposes steps.
+    named_steps = getattr(pipeline, "named_steps", {})
+    use_fast_steps = bool(
+        already_cleaned and "tfidf" in named_steps and "classifier" in named_steps
+    )
+    feature_step = (
+        named_steps["tfidf"]
+        if use_fast_steps
+        else (pipeline[:-1] if hasattr(pipeline, "__getitem__") and len(pipeline) > 1 else None)
+    )
+    clf_step = named_steps["classifier"] if use_fast_steps else (pipeline[-1] if feature_step is not None else pipeline)
+
+    idx_pos = classes.index("Positive") if "Positive" in classes else None
+    idx_neu = classes.index("Neutral") if "Neutral" in classes else None
+    idx_neg = classes.index("Negative") if "Negative" in classes else None
+
     preds_all: List[str] = []
     conf_all: List[float] = []
     pos_all: List[float] = []
@@ -90,26 +107,19 @@ def predict_batch(
 
     for start in range(0, len(text_list), batch_size):
         chunk = text_list[start : start + batch_size]
-        preds = pipeline.predict(chunk)
-        preds_all.extend(str(p) for p in preds)
+        features = feature_step.transform(chunk) if feature_step is not None else chunk
 
-        if has_proba:
-            probs = pipeline.predict_proba(chunk)
-            idx_pos = classes.index("Positive") if "Positive" in classes else None
-            idx_neu = classes.index("Neutral") if "Neutral" in classes else None
-            idx_neg = classes.index("Negative") if "Negative" in classes else None
-
-            conf_all.extend(round(float(v), 4) for v in np.max(probs, axis=1))
-            pos_all.extend(
-                round(float(row[idx_pos]), 4) if idx_pos is not None else 0.0 for row in probs
-            )
-            neu_all.extend(
-                round(float(row[idx_neu]), 4) if idx_neu is not None else 0.0 for row in probs
-            )
-            neg_all.extend(
-                round(float(row[idx_neg]), 4) if idx_neg is not None else 0.0 for row in probs
-            )
+        if has_proba and hasattr(clf_step, "predict_proba"):
+            probs = clf_step.predict_proba(features)
+            pred_indices = np.argmax(probs, axis=1)
+            preds_all.extend(classes[i] for i in pred_indices)
+            conf_all.extend(np.round(np.max(probs, axis=1), 4).tolist())
+            pos_all.extend(np.round(probs[:, idx_pos], 4).tolist() if idx_pos is not None else [0.0] * len(chunk))
+            neu_all.extend(np.round(probs[:, idx_neu], 4).tolist() if idx_neu is not None else [0.0] * len(chunk))
+            neg_all.extend(np.round(probs[:, idx_neg], 4).tolist() if idx_neg is not None else [0.0] * len(chunk))
         else:
+            preds = clf_step.predict(features)
+            preds_all.extend(str(p) for p in preds)
             zeros = [0.0] * len(chunk)
             conf_all.extend(zeros)
             pos_all.extend(zeros)
